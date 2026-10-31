@@ -37,6 +37,8 @@
 #include "core/math/transform_3d.h"
 #include "core/string/ustring.h"
 
+#include <cfloat>
+
 real_t Projection::determinant() const {
 	return columns[0][3] * columns[1][2] * columns[2][1] * columns[3][0] - columns[0][2] * columns[1][3] * columns[2][1] * columns[3][0] -
 			columns[0][3] * columns[1][1] * columns[2][2] * columns[3][0] + columns[0][1] * columns[1][3] * columns[2][2] * columns[3][0] +
@@ -979,7 +981,14 @@ int Projection::get_pixels_per_meter(int p_for_pixel_width) const {
 	// - the matrix is a projection across z-axis (i.e. is invertible and columns[0][1], [0][3], [1][0] and [1][3] == 0)
 	// - the projection plane is rectangular (i.e. columns[0][2] and [1][2] == 0 if columns[2][3] != 0)
 	real_t width = 2 * (-get_z_near() * columns[2][3] + columns[3][3]) / columns[0][0];
-	return p_for_pixel_width / width; // Note : return type should be real_t (kept as int for compatibility for now).
+	// Round the width and quotient to real_t before integer truncation on x87.
+#if FLT_EVAL_METHOD > 0
+	const volatile real_t stored_width = width;
+	const volatile real_t pixels_per_meter = p_for_pixel_width / stored_width;
+#else
+	const real_t pixels_per_meter = p_for_pixel_width / width;
+#endif // FLT_EVAL_METHOD > 0
+	return pixels_per_meter; // Note : return type should be real_t (kept as int for compatibility for now).
 }
 
 bool Projection::is_orthogonal() const {
