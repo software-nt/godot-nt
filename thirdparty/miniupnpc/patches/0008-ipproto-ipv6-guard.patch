@@ -2,7 +2,7 @@
 +++ b/src/minissdpc.c
 @@ -21,10 +21,10 @@
  #include <ws2tcpip.h>
- #if defined(WIN_NT5_ENABLED) && _WIN32_WINNT < 0x0501
+ #if (defined(WIN_NT4_ENABLED) || defined(WIN_NT5_ENABLED)) && _WIN32_WINNT < 0x0501
  #include <wspiapi.h>
 -#ifdef _MSC_VER
 +#if defined(_MSC_VER) && !defined(IPPROTO_IPV6)
@@ -10,6 +10,6 @@
  static const int IPPROTO_IPV6 = 41;
 -#endif // _MSC_VER
 +#endif // defined(_MSC_VER) && !defined(IPPROTO_IPV6)
- #endif // defined(WIN_NT5_ENABLED) && _WIN32_WINNT < 0x0501
+ #endif // (defined(WIN_NT4_ENABLED) || defined(WIN_NT5_ENABLED)) && _WIN32_WINNT < 0x0501
  #include <io.h>
  #include <iphlpapi.h>

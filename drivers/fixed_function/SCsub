@@ -5,7 +5,7 @@ Import("env")
 
 for directory in ("core", "canvas", "geometry", "materials", "scene", "storage", "engine"):
     env.add_source_files(env.drivers_sources, directory + "/*.cpp")
-if env["platform"] in ("windows", "win_nt5", "win_nt6"):
+if env["platform"] in ("windows", "win_nt4", "win_nt5", "win_nt6"):
     env.add_source_files(env.drivers_sources, "windows/*.cpp")
 
 if env["tests"]:
