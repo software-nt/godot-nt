@@ -477,6 +477,8 @@ private:
 
 	int chmod_flags;
 
+	String _get_architecture_options() const;
+
 public:
 	virtual void get_preset_features(const Ref<EditorExportPreset> &p_preset, List<String> *r_features) const;
 

@@ -1679,6 +1679,21 @@ void EditorExportPlatformPC::get_preset_features(const Ref<EditorExportPreset> &
 	}
 }
 
+String EditorExportPlatformPC::_get_architecture_options() const {
+	// Preserve the established x86 defaults and Linux's architecture ordering.
+	const char *const architectures[] = { "x86_64", "x86_32", "arm64", "arm32" };
+	String options;
+	for (unsigned int i = 0; i < sizeof(architectures) / sizeof(architectures[0]); i++) {
+		if (debug_files.has(architectures[i]) && release_files.has(architectures[i])) {
+			if (!options.empty()) {
+				options += ",";
+			}
+			options += architectures[i];
+		}
+	}
+	return options;
+}
+
 void EditorExportPlatformPC::get_export_options(List<ExportOption> *r_options) {
 	String ext_filter = (get_os_name() == "Windows") ? "*.exe" : "";
 	r_options->push_back(ExportOption(PropertyInfo(Variant::STRING, "custom_template/debug", PROPERTY_HINT_GLOBAL_FILE, ext_filter), ""));
@@ -1918,10 +1933,10 @@ void EditorExportPlatformPC::set_debug_files(const String &p_arch, const String 
 
 String EditorExportPlatformPC::get_preset_arch(const Ref<EditorExportPreset> &p_preset) const {
 	String arch = p_preset->get("binary_format/architecture");
-	if (arch != "x86_64" && arch != "x86_32" && arch != "arm64" && arch != "arm32") {
-		ERR_PRINT(vformat("Invalid value \"%s\" for \"binary_format/architecture\" in export preset \"%s\". Defaulting to \"x86_64\".",
-				arch, p_preset->get_name()));
-		arch = "x86_64";
+	if (!debug_files.has(arch) || !release_files.has(arch)) {
+		const String fallback = _get_architecture_options().get_slice(",", 0);
+		ERR_PRINT(vformat("Invalid value \"%s\" for \"binary_format/architecture\" in export preset \"%s\". Defaulting to \"%s\".", arch, p_preset->get_name(), fallback));
+		arch = fallback;
 	}
 	return arch;
 }

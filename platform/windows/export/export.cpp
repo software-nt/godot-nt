@@ -228,7 +228,7 @@ bool EditorExportPlatformWindows::get_option_visibility(const EditorExportPreset
 
 void EditorExportPlatformWindows::get_export_options(List<ExportOption> *r_options) {
 	EditorExportPlatformPC::get_export_options(r_options);
-	r_options->push_back(ExportOption(PropertyInfo(Variant::STRING, "binary_format/architecture", PROPERTY_HINT_ENUM, "x86_64,x86_32"), "x86_64"));
+	r_options->push_back(ExportOption(PropertyInfo(Variant::STRING, "binary_format/architecture", PROPERTY_HINT_ENUM, "x86_64,x86_32,arm64"), "x86_64"));
 
 	r_options->push_back(ExportOption(PropertyInfo(Variant::BOOL, "codesign/enable"), false));
 	r_options->push_back(ExportOption(PropertyInfo(Variant::INT, "codesign/identity_type", PROPERTY_HINT_ENUM, "Select automatically,Use PKCS12 file (specify *.PFX/*.P12 file),Use certificate store (specify SHA1 hash)"), 0));
@@ -591,10 +591,12 @@ void register_windows_exporter() {
 	platform->set_logo(logo);
 	platform->set_name("Windows Desktop");
 	platform->set_extension("exe");
-	platform->set_release_32("windows_32_release.exe");
-	platform->set_debug_32("windows_32_debug.exe");
-	platform->set_release_64("windows_64_release.exe");
-	platform->set_debug_64("windows_64_debug.exe");
+	platform->set_release_files("x86_32", "windows_32_release.exe");
+	platform->set_debug_files("x86_32", "windows_32_debug.exe");
+	platform->set_release_files("x86_64", "windows_64_release.exe");
+	platform->set_debug_files("x86_64", "windows_64_debug.exe");
+	platform->set_release_files("arm64", "windows_arm64_release.exe");
+	platform->set_debug_files("arm64", "windows_arm64_debug.exe");
 	platform->set_os_name("Windows");
 
 	EditorExport::get_singleton()->add_export_platform(platform);
