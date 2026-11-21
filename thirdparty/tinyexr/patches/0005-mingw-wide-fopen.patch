@@ -1,15 +1,15 @@
 --- a/tinyexr.h
 +++ b/tinyexr.h
-@@ -9622,7 +9622,7 @@
- 
-   FILE *fp = NULL;
- #ifdef _WIN32
+@@ -9634,7 +9634,7 @@
+ #if defined(WIN_9X_ENABLED)
+   fp = windows9x_fopen_utf8(filename, "wb");
+ #elif defined(_WIN32)
 -#if defined(_MSC_VER) || (defined(MINGW_HAS_SECURE_API) && MINGW_HAS_SECURE_API) // MSVC, MinGW GCC, or Clang
 +#if defined(_MSC_VER)
    errno_t errcode =
        _wfopen_s(&fp, tinyexr::UTF8ToWchar(filename).c_str(), L"wb");
    if (errcode != 0) {
-@@ -9630,8 +9630,12 @@
+@@ -9642,8 +9642,12 @@
                               err);
      return TINYEXR_ERROR_CANT_WRITE_FILE;
    }
@@ -23,16 +23,16 @@
    fp = fopen(filename, "wb");
  #endif
  #else
-@@ -9692,7 +9696,7 @@
- 
-   FILE *fp = NULL;
- #ifdef _WIN32
+@@ -9706,7 +9710,7 @@
+ #if defined(WIN_9X_ENABLED)
+   fp = windows9x_fopen_utf8(filename, "wb");
+ #elif defined(_WIN32)
 -#if defined(_MSC_VER) || (defined(MINGW_HAS_SECURE_API) && MINGW_HAS_SECURE_API) // MSVC, MinGW GCC, or Clang.
 +#if defined(_MSC_VER)
    errno_t errcode =
      _wfopen_s(&fp, tinyexr::UTF8ToWchar(filename).c_str(), L"wb");
    if (errcode != 0) {
-@@ -9700,8 +9704,12 @@
+@@ -9714,8 +9718,12 @@
                               err);
      return TINYEXR_ERROR_CANT_WRITE_FILE;
    }
@@ -46,10 +46,10 @@
    fp = fopen(filename, "wb");
  #endif
  #else
-@@ -10771,14 +10779,18 @@
- 
-   FILE *fp = NULL;
- #ifdef _WIN32
+@@ -10787,14 +10795,18 @@
+ #if defined(WIN_9X_ENABLED)
+   fp = windows9x_fopen_utf8(filename, "rb");
+ #elif defined(_WIN32)
 -#if defined(_MSC_VER) || (defined(MINGW_HAS_SECURE_API) && MINGW_HAS_SECURE_API) // MSVC, MinGW GCC, or Clang.
 +#if defined(_MSC_VER)
    errno_t err = _wfopen_s(&fp, tinyexr::UTF8ToWchar(filename).c_str(), L"rb");
