@@ -5,6 +5,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import methods
+from drivers.windows import build_helpers as windows_build
 from methods import print_error, print_warning
 from platform_methods import check_accesskit_version, detect_arch, validate_arch
 
@@ -666,6 +667,8 @@ def validate_mingw_target(env: "SConsEnvironment"):
             f"MinGW compiler targets '{target}', but arch={env['arch']} was requested. Use the matching target-prefixed compiler from LLVM-MinGW, or a matching MSYS2 toolchain."
         )
         sys.exit(255)
+
+    windows_build.validate_mingw_runtime(env, env["CXX"])
 
 
 def configure_mingw(env: "SConsEnvironment"):

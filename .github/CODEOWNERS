@@ -70,6 +70,7 @@
 ## OS
 /drivers/win_legacy/                          @aaronfranke
 /drivers/win_legacy/**/*.py                   @aaronfranke @godotengine/buildsystem
+/drivers/win_legacy/**/*.sh                   @aaronfranke @godotengine/buildsystem
 /drivers/win_legacy/**/SCsub                  @aaronfranke @godotengine/buildsystem
 /drivers/apple/                               @godotengine/macos @godotengine/ios
 /drivers/apple/**/SCsub                       @godotengine/macos @godotengine/ios @godotengine/buildsystem
@@ -79,6 +80,7 @@
 /drivers/unix/**/SCsub                        @godotengine/linux-bsd @godotengine/buildsystem
 /drivers/windows/                             @godotengine/windows
 /drivers/windows/**/SCsub                     @godotengine/windows @godotengine/buildsystem
+/drivers/windows/**/*.py                      @godotengine/windows @godotengine/buildsystem
 
 ## Misc
 /drivers/register_driver_types.*              @godotengine/buildsystem

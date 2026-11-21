@@ -55,7 +55,7 @@ if env["builtin_glslang"]:
         "SPIRV/SpvTools.cpp",
     ]
 
-    if env["platform"] == "windows":
+    if env["platform"] in ["windows", "win_nt6"]:
         thirdparty_sources.append("glslang/OSDependent/Windows/ossource.cpp")
     else:
         thirdparty_sources.append("glslang/OSDependent/Unix/ossource.cpp")
