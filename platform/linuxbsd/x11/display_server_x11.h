@@ -67,6 +67,10 @@ class InputEvent;
 class InputEventWithModifiers;
 class NativeMenu;
 
+#ifdef FIXED_FUNCTION_ENABLED
+class FixedFunctionX11;
+#endif // FIXED_FUNCTION_ENABLED
+
 #ifdef RD_ENABLED
 class RenderingDevice;
 class RenderingContextDriver;
@@ -122,6 +126,9 @@ class DisplayServerX11 : public DisplayServer {
 	GLManager_X11 *gl_manager = nullptr;
 	GLManagerEGL_X11 *gl_manager_egl = nullptr;
 #endif
+#ifdef FIXED_FUNCTION_ENABLED
+	FixedFunctionX11 *fixed_function = nullptr;
+#endif // FIXED_FUNCTION_ENABLED
 #if defined(RD_ENABLED)
 	RenderingContextDriver *rendering_context = nullptr;
 	RenderingDevice *rendering_device = nullptr;

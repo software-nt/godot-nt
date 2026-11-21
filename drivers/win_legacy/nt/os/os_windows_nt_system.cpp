@@ -16,16 +16,16 @@ class WindowsNTModelQuery {
 
 public:
 	~WindowsNTModelQuery() {
-		if (_computer) {
+		if (_computer != nullptr) {
 			_computer->Release();
 		}
-		if (_results) {
+		if (_results != nullptr) {
 			_results->Release();
 		}
-		if (_services) {
+		if (_services != nullptr) {
 			_services->Release();
 		}
-		if (_locator) {
+		if (_locator != nullptr) {
 			_locator->Release();
 		}
 		if (SUCCEEDED(_apartment)) {
@@ -42,7 +42,7 @@ public:
 		}
 
 		const BSTR local_namespace = SysAllocString(L"ROOT\\CIMV2");
-		if (!local_namespace) {
+		if (local_namespace == nullptr) {
 			return String();
 		}
 		const HRESULT connected = _locator->ConnectServer(local_namespace, nullptr, nullptr, nullptr, 0, nullptr, nullptr, &_services);
@@ -54,7 +54,7 @@ public:
 		const BSTR language = SysAllocString(L"WQL");
 		const BSTR query = SysAllocString(L"SELECT Model FROM Win32_ComputerSystem");
 		HRESULT queried = E_OUTOFMEMORY;
-		if (language && query) {
+		if (language != nullptr && query != nullptr) {
 			queried = _services->ExecQuery(language, query, WBEM_FLAG_FORWARD_ONLY | WBEM_FLAG_RETURN_IMMEDIATELY, nullptr, &_results);
 		}
 		SysFreeString(query);
@@ -70,7 +70,7 @@ public:
 		VARIANT value;
 		VariantInit(&value);
 		String model;
-		if (SUCCEEDED(_computer->Get(L"Model", 0, &value, nullptr, nullptr)) && value.vt == VT_BSTR && value.bstrVal) {
+		if (SUCCEEDED(_computer->Get(L"Model", 0, &value, nullptr, nullptr)) && value.vt == VT_BSTR && value.bstrVal != nullptr) {
 			model = String::utf16(reinterpret_cast<const char16_t *>(value.bstrVal), SysStringLen(value.bstrVal)).strip_edges();
 		}
 		VariantClear(&value);
@@ -200,7 +200,7 @@ Dictionary OS_WindowsNT::get_memory_info() const {
 
 	// Query a local variable's allocation so the reported stack includes its reserved pages.
 	MEMORY_BASIC_INFORMATION region = {};
-	if (VirtualQuery(&region, &region, sizeof(region)) && region.AllocationBase) {
+	if (VirtualQuery(&region, &region, sizeof(region)) && region.AllocationBase != nullptr) {
 		const void *const base = region.AllocationBase;
 		uintptr_t end = reinterpret_cast<uintptr_t>(region.BaseAddress) + region.RegionSize;
 		while (VirtualQuery(reinterpret_cast<const void *>(end), &region, sizeof(region)) && region.State != MEM_FREE && region.AllocationBase == base) {

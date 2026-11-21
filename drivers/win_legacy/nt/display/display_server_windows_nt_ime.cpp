@@ -96,7 +96,7 @@ Point2i DisplayServerWindowsNT::ime_get_selection() const {
 }
 
 void DisplayServerWindowsNT::window_set_ime_active(bool p_active, WindowID p_window) {
-	if (p_window != MAIN_WINDOW_ID || !_ime_context || p_active == _ime_active) {
+	if (p_window != MAIN_WINDOW_ID || _ime_context == nullptr || p_active == _ime_active) {
 		return;
 	}
 	_ime_active = p_active;

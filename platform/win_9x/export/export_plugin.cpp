@@ -41,7 +41,7 @@ void EditorExportPlatformWindows9x::get_platform_features(List<String> *r_featur
 }
 
 void EditorExportPlatformWindows9x::initialize() {
-	if (EditorNode::get_singleton()) {
+	if (EditorNode::get_singleton() != nullptr) {
 		const Ref<Image> img = memnew(Image);
 		const bool upsample = !Math::is_equal_approx(Math::round(EDSCALE), EDSCALE);
 

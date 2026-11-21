@@ -79,7 +79,7 @@ Error OS_WindowsNT::get_dynamic_library_symbol_handle(void *p_library_handle, co
 	ERR_FAIL_NULL_V(p_library_handle, ERR_INVALID_PARAMETER);
 	const CharString name = p_name.utf8();
 	r_symbol_handle = reinterpret_cast<void *>(GetProcAddress(static_cast<HMODULE>(p_library_handle), name.get_data()));
-	if (!r_symbol_handle) {
+	if (r_symbol_handle == nullptr) {
 		if (!p_optional) {
 			const DWORD error = GetLastError();
 			ERR_FAIL_V_MSG(ERR_CANT_RESOLVE, vformat("Could not resolve dynamic library symbol \"%s\" (Windows error %d).", p_name, error));

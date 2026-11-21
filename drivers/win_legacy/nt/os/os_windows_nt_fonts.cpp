@@ -192,7 +192,7 @@ class OS_WindowsNT::SystemFontCatalog {
 				}
 			}
 		}
-		if (r_face.families.is_empty() && p_face->family_name) {
+		if (r_face.families.is_empty() && p_face->family_name != nullptr) {
 			r_face.families.push_back(String::utf8(p_face->family_name));
 		}
 	}
@@ -204,7 +204,7 @@ class OS_WindowsNT::SystemFontCatalog {
 			r_face.weight = 700;
 		}
 		const auto *const style = static_cast<const TT_OS2 *>(FT_Get_Sfnt_Table(p_face, ft_sfnt_os2));
-		if (style) {
+		if (style != nullptr) {
 			static constexpr int WIDTHS[] = { 50, 62, 75, 87, 100, 112, 125, 150, 200 };
 			if (style->usWeightClass > 0 && style->usWeightClass <= 1000) {
 				r_face.weight = style->usWeightClass;
@@ -393,7 +393,7 @@ public:
 
 const OS_WindowsNT::SystemFontCatalog &OS_WindowsNT::_get_system_font_catalog() const {
 	const MutexLock lock(_system_font_mutex);
-	if (!_system_font_catalog) {
+	if (_system_font_catalog == nullptr) {
 		_system_font_catalog = memnew(SystemFontCatalog);
 	}
 	return *_system_font_catalog;
@@ -403,7 +403,7 @@ const OS_WindowsNT::SystemFontCatalog &OS_WindowsNT::_get_system_font_catalog() 
 
 void OS_WindowsNT::_free_system_font_catalog() {
 #ifdef MODULE_FREETYPE_ENABLED
-	if (_system_font_catalog) {
+	if (_system_font_catalog != nullptr) {
 		memdelete(_system_font_catalog);
 		_system_font_catalog = nullptr;
 	}

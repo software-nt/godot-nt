@@ -45,7 +45,7 @@ Error EditorExportPlatformWindowsNT5::export_project(const Ref<EditorExportPrese
 }
 
 void EditorExportPlatformWindowsNT5::initialize() {
-	if (EditorNode::get_singleton()) {
+	if (EditorNode::get_singleton() != nullptr) {
 		const Ref<Image> img = memnew(Image);
 		const bool upsample = !Math::is_equal_approx(Math::round(EDSCALE), EDSCALE);
 

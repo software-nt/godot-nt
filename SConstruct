@@ -731,6 +731,11 @@ if not env["rendering_device"] or not (env["forward_mobile_renderer"] or env["fo
 # are actually handled to change compile options, etc.
 detect.configure(env)
 
+# Configure renderer defines before source environments are cloned.
+from drivers.fixed_function.core import build_helpers as fixed_function_build
+
+fixed_function_build.configure(env)
+
 platform_string = env["platform"]
 if env.get("simulator"):
     platform_string += " (simulator)"

@@ -36,7 +36,7 @@ Error EditorExportPlatformWindowsLegacy::export_project(const Ref<EditorExportPr
 	Ref<FileAccess> archive;
 	zlib_filefunc_def io = zipio_create_io(&archive);
 	zipFile zip = zipOpen2(archive_path.utf8().get_data(), APPEND_STATUS_CREATE, nullptr, &io);
-	if (!zip) {
+	if (zip == nullptr) {
 		add_message(EXPORT_MESSAGE_ERROR, TTR("ZIP Creation"), TTR("Could not create the export archive."));
 		return ERR_CANT_CREATE;
 	}
@@ -79,7 +79,7 @@ void EditorExportPlatformWindowsLegacy::_get_resource_export_options(List<Export
 }
 
 bool EditorExportPlatformWindowsLegacy::_get_resource_export_option_visibility(const EditorExportPreset *const p_preset, const String &p_option) const {
-	if (p_preset && p_option.begins_with("application/") && p_option != "application/modify_resources") {
+	if (p_preset != nullptr && p_option.begins_with("application/") && p_option != "application/modify_resources") {
 		return p_preset->get("application/modify_resources");
 	}
 	return EditorExportPlatformPC::get_export_option_visibility(p_preset, p_option);

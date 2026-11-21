@@ -130,7 +130,7 @@ void JoypadWinMM::release_inputs() {
 }
 
 JoypadWinMM::~JoypadWinMM() {
-	if (Input::get_singleton()) {
+	if (Input::get_singleton() != nullptr) {
 		for (Slot &slot : _slots) {
 			if (slot.device_id >= 0) {
 				_disconnect(slot);

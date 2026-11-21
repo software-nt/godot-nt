@@ -75,7 +75,7 @@ void DisplayServerWindowsNT::FileDialogRequest::open_browse_dialog() {
 	options.lpfn = browse_callback;
 	options.lParam = reinterpret_cast<LPARAM>(this);
 	const LPITEMIDLIST item = SHBrowseForFolderW(&options);
-	if (item) {
+	if (item != nullptr) {
 		if (SHGetPathFromIDListW(item, path)) {
 			paths.push_back(String::utf16(reinterpret_cast<const char16_t *>(path)).replace_char('\\', '/'));
 		}
@@ -194,7 +194,7 @@ Error DisplayServerWindowsNT::file_dialog_show(const String &p_title, const Stri
 	}
 	ERR_FAIL_INDEX_V(int(p_mode), FILE_DIALOG_MODE_SAVE_MAX, ERR_INVALID_PARAMETER);
 	ERR_FAIL_COND_V(!p_callback.is_valid(), ERR_INVALID_PARAMETER);
-	if (_file_dialog_request || _native_prompt_open) {
+	if (_file_dialog_request != nullptr || _native_prompt_open) {
 		return ERR_BUSY;
 	}
 	const Char16String filename = p_filename.replace_char('/', '\\').utf16();
@@ -225,7 +225,7 @@ Error DisplayServerWindowsNT::file_dialog_show(const String &p_title, const Stri
 }
 
 void DisplayServerWindowsNT::_process_file_dialog() {
-	if (!_file_dialog_request || !_file_dialog_request->finished.is_set()) {
+	if (_file_dialog_request == nullptr || !_file_dialog_request->finished.is_set()) {
 		return;
 	}
 	FileDialogRequest *const request = _file_dialog_request;
@@ -238,7 +238,7 @@ void DisplayServerWindowsNT::_process_file_dialog() {
 }
 
 void DisplayServerWindowsNT::_stop_file_dialog() {
-	if (!_file_dialog_request) {
+	if (_file_dialog_request == nullptr) {
 		return;
 	}
 	FileDialogRequest *const request = _file_dialog_request;
@@ -246,7 +246,7 @@ void DisplayServerWindowsNT::_stop_file_dialog() {
 	while (!request->finished.is_set()) {
 		const HWND dialog = reinterpret_cast<HWND>(request->dialog.get());
 		const DWORD thread_id = request->thread_id.get();
-		if (dialog && GetWindowThreadProcessId(dialog, nullptr) == thread_id) {
+		if (dialog != nullptr && GetWindowThreadProcessId(dialog, nullptr) == thread_id) {
 			const HWND popup = GetLastActivePopup(dialog);
 			if (GetWindowThreadProcessId(popup, nullptr) == thread_id) {
 				PostMessageW(popup, WM_CLOSE, 0, 0);

@@ -22,7 +22,7 @@ class NativePromptWindowsNT {
 		const HWND control = CreateWindowExW(p_ex_style, p_class, p_text, WS_CHILD | WS_VISIBLE | p_style,
 				p_rect.position.x, p_rect.position.y, p_rect.size.x, p_rect.size.y, p_dialog,
 				reinterpret_cast<HMENU>(INT_PTR(p_id)), instance, nullptr);
-		if (control) {
+		if (control != nullptr) {
 			SendMessageW(control, WM_SETFONT, SendMessageW(p_dialog, WM_GETFONT, 0, 0), FALSE);
 		}
 		return control;
@@ -48,7 +48,7 @@ class NativePromptWindowsNT {
 		}
 
 		const HDC dc = GetDC(p_dialog);
-		if (!dc) {
+		if (dc == nullptr) {
 			return false;
 		}
 		const HGDIOBJ previous_font = SelectObject(dc, reinterpret_cast<HFONT>(SendMessageW(p_dialog, WM_GETFONT, 0, 0)));
@@ -91,7 +91,7 @@ class NativePromptWindowsNT {
 			} else {
 				label = _create_control(p_dialog, L"Static", reinterpret_cast<LPCWSTR>(_description.get_data()), SS_LEFT | SS_NOPREFIX, rect, 0);
 			}
-			if (!label) {
+			if (label == nullptr) {
 				return false;
 			}
 			y += text_block;
@@ -99,7 +99,7 @@ class NativePromptWindowsNT {
 		HWND focus = nullptr;
 		if (_text_input) {
 			focus = _create_control(p_dialog, L"Edit", reinterpret_cast<LPCWSTR>(_existing_text.get_data()), WS_TABSTOP | ES_AUTOHSCROLL, Rect2i(margin, y, width, button_height), TEXT_ID, WS_EX_CLIENTEDGE);
-			if (!focus) {
+			if (focus == nullptr) {
 				return false;
 			}
 			y += input_block;
@@ -116,12 +116,12 @@ class NativePromptWindowsNT {
 			const Char16String caption = _buttons[i].utf16();
 			const Rect2i rect(x, y + (i / columns) * (button_height + gap), button_width, button_height);
 			const HWND button = _create_control(p_dialog, L"Button", reinterpret_cast<LPCWSTR>(caption.get_data()), WS_TABSTOP | (i == 0 ? BS_DEFPUSHBUTTON : BS_PUSHBUTTON), rect, id);
-			if (!button) {
+			if (button == nullptr) {
 				return false;
 			}
 			if (i == 0) {
 				SendMessageW(p_dialog, DM_SETDEFID, id, 0);
-				if (!focus) {
+				if (focus == nullptr) {
 					focus = button;
 				}
 			}
@@ -210,7 +210,7 @@ public:
 
 Error DisplayServerWindowsNT::_show_native_prompt(const String &p_title, const String &p_description, const Vector<String> &p_buttons, const String *const p_existing_text, const Callable &p_callback) {
 	ERR_FAIL_COND_V(!Thread::is_main_thread(), ERR_UNAVAILABLE);
-	if (_file_dialog_request || _native_prompt_open) {
+	if (_file_dialog_request != nullptr || _native_prompt_open) {
 		return ERR_BUSY;
 	}
 	Rect2i work_area = _get_monitor_rect(_get_window_monitor(_window, MONITOR_DEFAULTTONEAREST), true);

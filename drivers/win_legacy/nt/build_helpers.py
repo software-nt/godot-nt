@@ -81,7 +81,8 @@ def configure(env, minimum):
             ("_WIN32_WINNT", hex(minimum)),
         ]
     )
-    env["win_legacy_windowed"] = env["opengl3"] or env["vulkan"]
+    fixed_function = env["d3d7"] or env["d3d9"] or env.get("opengl1", False) or env.get("d3d3_software", False)
+    env["win_legacy_windowed"] = fixed_function or env["opengl3"] or env["vulkan"]
     env["target_win_version_int"] = minimum
     system_libs = [
         "advapi32",
@@ -106,8 +107,10 @@ def configure(env, minimum):
         env.Append(CPPDEFINES=["VULKAN_ENABLED"])
         if not env["use_volk"]:
             system_libs.append("vulkan")
-    if env["opengl3"]:
+    if env.get("opengl1", False) or env["opengl3"]:
         system_libs.append("opengl32")
+    if env["d3d7"] or env.get("d3d3_software", False):
+        system_libs.append("dxguid")
     env.msvc = "mingw" not in env["TOOLS"]
     if env.msvc:
         env.Append(CPPDEFINES=["TYPED_METHOD_BIND"])

@@ -57,6 +57,10 @@ class InputEvent;
 class InputEventWithModifiers;
 class NativeMenuMacOS;
 
+#ifdef FIXED_FUNCTION_ENABLED
+class FixedFunctionMacOS;
+#endif // FIXED_FUNCTION_ENABLED
+
 #ifdef TOOLS_ENABLED
 class EmbeddedProcessMacOS;
 #endif
@@ -152,6 +156,10 @@ public:
 
 private:
 	id screen_observer = nil;
+
+#ifdef FIXED_FUNCTION_ENABLED
+	FixedFunctionMacOS *fixed_function = nullptr;
+#endif // FIXED_FUNCTION_ENABLED
 
 #if defined(GLES3_ENABLED)
 	GLManagerLegacy_MacOS *gl_manager_legacy = nullptr;

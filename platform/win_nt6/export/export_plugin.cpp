@@ -41,7 +41,7 @@ Error EditorExportPlatformWindowsNT6::modify_template(const Ref<EditorExportPres
 }
 
 void EditorExportPlatformWindowsNT6::initialize() {
-	if (EditorNode::get_singleton()) {
+	if (EditorNode::get_singleton() != nullptr) {
 		const Ref<Image> img = memnew(Image);
 		const bool upsample = !Math::is_equal_approx(Math::round(EDSCALE), EDSCALE);
 

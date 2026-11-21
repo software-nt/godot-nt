@@ -58,7 +58,7 @@ Error EditorExportPlatformWindowsNT4::export_project(const Ref<EditorExportPrese
 }
 
 void EditorExportPlatformWindowsNT4::initialize() {
-	if (EditorNode::get_singleton()) {
+	if (EditorNode::get_singleton() != nullptr) {
 		const Ref<Image> image = memnew(Image);
 		const bool upsample = !Math::is_equal_approx(Math::round(EDSCALE), EDSCALE);
 		ImageLoaderSVG::create_image_from_string(image, _win_nt4_logo_svg, EDSCALE, upsample, HashMap<Color, Color>());

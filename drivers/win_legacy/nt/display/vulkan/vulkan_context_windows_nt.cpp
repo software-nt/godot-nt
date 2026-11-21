@@ -58,7 +58,7 @@ VSyncMode VulkanContextWindowsNT::get_vsync_mode() const {
 }
 
 VulkanContextWindowsNT::~VulkanContextWindowsNT() {
-	if (_device) {
+	if (_device != nullptr) {
 		// RenderingServer has stopped its render worker before DisplayServer is
 		// destroyed. Reclaim ownership for screen and device cleanup here.
 		_device->make_current();
@@ -67,7 +67,7 @@ VulkanContextWindowsNT::~VulkanContextWindowsNT() {
 		}
 		memdelete(_device);
 	}
-	if (_context) {
+	if (_context != nullptr) {
 		if (_window_created) {
 			_context->window_destroy(MAIN_WINDOW_ID);
 		}

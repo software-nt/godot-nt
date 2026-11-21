@@ -113,7 +113,7 @@ Rect2 DisplayServerWindowsNT::status_indicator_get_rect(IndicatorID p_id) const 
 
 void DisplayServerWindowsNT::_dispatch_status_indicator(const IndicatorID p_id, const LPARAM p_event) {
 	const StatusIndicatorData *const indicator = _status_indicators.getptr(p_id);
-	if (!indicator || _drop_input) {
+	if (indicator == nullptr || _drop_input) {
 		return;
 	}
 	MouseButton button;
@@ -137,7 +137,7 @@ void DisplayServerWindowsNT::_dispatch_status_indicator(const IndicatorID p_id, 
 			return;
 	}
 	const RID menu = indicator->menu;
-	if (button == MouseButton::RIGHT && _native_menu && _native_menu->has_menu(menu)) {
+	if (button == MouseButton::RIGHT && _native_menu != nullptr && _native_menu->has_menu(menu)) {
 		const Rect2i rect = _get_native_status_indicator_rect(p_id);
 		const Point2i anchor = rect.has_area() ? rect.get_center() : mouse_get_position() + _get_screens_origin();
 		_native_menu->popup(menu, anchor);

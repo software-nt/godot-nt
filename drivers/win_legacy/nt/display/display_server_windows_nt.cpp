@@ -5,6 +5,11 @@
 #include "core/os/os.h"
 #include "drivers/win_legacy/common/display/windows_legacy_window.h"
 
+#ifdef FIXED_FUNCTION_ENABLED
+#include "drivers/fixed_function/windows/fixed_function_windows.h"
+#include "scene/main/window.h"
+#include "servers/rendering/rendering_server.h"
+#endif // FIXED_FUNCTION_ENABLED
 #ifdef GLES3_ENABLED
 #include "drivers/gles3/rasterizer_gles3.h"
 #include "drivers/win_legacy/nt/display/opengl/gl_context_windows_nt.h"
@@ -28,6 +33,9 @@ Vector<String> DisplayServerWindowsNT::_get_rendering_drivers() {
 #ifdef GLES3_ENABLED
 	drivers.push_back("opengl3");
 #endif // GLES3_ENABLED
+#ifdef FIXED_FUNCTION_ENABLED
+	drivers.append_array(FixedFunctionWindows::get_rendering_drivers());
+#endif // FIXED_FUNCTION_ENABLED
 	return drivers;
 }
 
@@ -38,6 +46,15 @@ DisplayServer *DisplayServerWindowsNT::_create_display_server(const String &p_dr
 		return nullptr;
 	}
 	Vector<String> drivers;
+#ifdef FIXED_FUNCTION_ENABLED
+	const bool requested_first = OS::get_singleton()->get_current_rendering_driver_name_source() != OS::RENDERING_SOURCE_DEFAULT;
+	for (int i = 0; i < FixedFunctionWindows::get_driver_count(); ++i) {
+		if (p_driver == FixedFunctionWindows::get_driver_name(i)) {
+			drivers = FixedFunctionWindows::get_fallback_drivers(p_driver, requested_first);
+			break;
+		}
+	}
+#endif // FIXED_FUNCTION_ENABLED
 	bool fallback_to_compatibility = p_driver == "opengl3";
 #ifdef VULKAN_ENABLED
 	if (p_driver == "vulkan") {
@@ -49,6 +66,11 @@ DisplayServer *DisplayServerWindowsNT::_create_display_server(const String &p_dr
 #endif // VULKAN_ENABLED
 	if (fallback_to_compatibility) {
 		drivers.push_back("opengl3");
+#if defined(GLES3_ENABLED) && defined(FIXED_FUNCTION_ENABLED)
+		if (!OS::get_singleton()->is_separate_thread_rendering_enabled()) {
+			drivers.append_array(FixedFunctionWindows::get_fallback_drivers(String()));
+		}
+#endif // defined(GLES3_ENABLED) && defined(FIXED_FUNCTION_ENABLED)
 	}
 	r_error = ERR_UNAVAILABLE;
 	for (int i = 0; i < drivers.size(); ++i) {
@@ -65,6 +87,15 @@ DisplayServer *DisplayServerWindowsNT::_create_display_server(const String &p_dr
 #endif // VULKAN_ENABLED
 		r_error = server->_initialize(driver, p_mode, p_vsync, p_flags, p_position, p_size, p_screen);
 		if (r_error == OK) {
+#ifdef FIXED_FUNCTION_ENABLED
+			if (server->_renderer != nullptr) {
+				if (FixedFunctionWindows::defer_main_window_only_driver(drivers, i, p_driver, requested_first, server->_renderer->supports_render_targets())) {
+					memdelete(server);
+					continue;
+				}
+				FixedFunctionWindows::report_driver_fallback(p_driver, driver);
+			}
+#endif // FIXED_FUNCTION_ENABLED
 			return server;
 		}
 		memdelete(server);
@@ -98,6 +129,16 @@ Error DisplayServerWindowsNT::_initialize(const String &p_driver, const WindowMo
 #ifdef GLES3_ENABLED
 	valid_driver = valid_driver || p_driver == "opengl3";
 #endif // GLES3_ENABLED
+#ifdef FIXED_FUNCTION_ENABLED
+	int backend = -1;
+	for (int i = 0; i < FixedFunctionWindows::get_driver_count(); ++i) {
+		if (p_driver == FixedFunctionWindows::get_driver_name(i)) {
+			backend = i;
+			break;
+		}
+	}
+	valid_driver = valid_driver || backend >= 0;
+#endif // FIXED_FUNCTION_ENABLED
 	if (!valid_driver) {
 		return ERR_UNAVAILABLE;
 	}
@@ -121,7 +162,7 @@ Error DisplayServerWindowsNT::_initialize(const String &p_driver, const WindowMo
 	RECT frame = { 0, 0, MAX(1, p_size.x), MAX(1, p_size.y) };
 	AdjustWindowRectEx(&frame, _style(_flags), FALSE, exstyle);
 	Point2i position;
-	if (p_position) {
+	if (p_position != nullptr) {
 		position = _get_screens_origin() + *p_position + Point2i(frame.left, frame.top);
 	} else {
 		const HMONITOR monitor = _get_monitor(p_screen);
@@ -131,7 +172,7 @@ Error DisplayServerWindowsNT::_initialize(const String &p_driver, const WindowMo
 	_window = CreateWindowExW(exstyle, window_class.lpszClassName, L"Godot", _style(_flags),
 			position.x, position.y, frame.right - frame.left, frame.bottom - frame.top,
 			nullptr, nullptr, window_class.hInstance, this);
-	if (!_window) {
+	if (_window == nullptr) {
 		return ERR_CANT_CREATE;
 	}
 
@@ -165,6 +206,18 @@ Error DisplayServerWindowsNT::_initialize(const String &p_driver, const WindowMo
 		RasterizerGLES3::make_current(true);
 	}
 #endif // GLES3_ENABLED
+#ifdef FIXED_FUNCTION_ENABLED
+	if (backend >= 0) {
+		// A Compatibility fallback reaches preflight before RenderingServer has
+		// registered the setting used by the compositor's base constructor.
+		GLOBAL_DEF_RST_BASIC("xr/shaders/enabled", false);
+		_renderer = memnew(FixedFunctionWindows);
+		const Error error = _renderer->install(backend, _window, _last_client_rect.size, _vsync != VSYNC_DISABLED);
+		if (error != OK) {
+			return error;
+		}
+	}
+#endif // FIXED_FUNCTION_ENABLED
 	_native_menu = memnew(NativeMenuWindows);
 	_taskbar_created_message = RegisterWindowMessageW(L"TaskbarCreated");
 	window_set_size(_last_client_rect.size, MAIN_WINDOW_ID);
@@ -172,7 +225,7 @@ Error DisplayServerWindowsNT::_initialize(const String &p_driver, const WindowMo
 	_update_keyboard_labels();
 	Input::get_singleton()->set_event_dispatch_function(_dispatch_input);
 	screen_set_keep_on(GLOBAL_GET("display/window/energy_saving/keep_screen_on"));
-	if (_gl_context || _vulkan_context) {
+	if (_gl_context != nullptr || _vulkan_context != nullptr) {
 		// Main does not show single-window display servers. Own initial
 		// visibility without advertising native subwindows.
 		show_window(MAIN_WINDOW_ID);
@@ -187,23 +240,29 @@ DisplayServerWindowsNT::~DisplayServerWindowsNT() {
 	_release_mouse_clip();
 	_shown = false;
 	_clear_status_indicators();
-	if (_native_menu) {
+	if (_native_menu != nullptr) {
 		memdelete(_native_menu);
 		_native_menu = nullptr;
 	}
 #ifdef VULKAN_ENABLED
-	if (_vulkan_context) {
+	if (_vulkan_context != nullptr) {
 		memdelete(_vulkan_context);
 		_vulkan_context = nullptr;
 	}
 #endif // VULKAN_ENABLED
 #ifdef GLES3_ENABLED
-	if (_gl_context) {
+	if (_gl_context != nullptr) {
 		memdelete(_gl_context);
 		_gl_context = nullptr;
 	}
 #endif // GLES3_ENABLED
-	if (_window) {
+#ifdef FIXED_FUNCTION_ENABLED
+	if (_renderer != nullptr) {
+		memdelete(_renderer);
+		_renderer = nullptr;
+	}
+#endif // FIXED_FUNCTION_ENABLED
+	if (_window != nullptr) {
 		DestroyWindow(_window);
 		_window = nullptr;
 	}
@@ -264,7 +323,7 @@ int64_t DisplayServerWindowsNT::window_get_native_handle(HandleType p_type, Wind
 		return 0;
 	}
 #ifdef GLES3_ENABLED
-	if (_gl_context) {
+	if (_gl_context != nullptr) {
 		if (p_type == WINDOW_VIEW) {
 			return reinterpret_cast<intptr_t>(_gl_context->get_dc());
 		}
@@ -278,7 +337,7 @@ int64_t DisplayServerWindowsNT::window_get_native_handle(HandleType p_type, Wind
 
 void DisplayServerWindowsNT::gl_window_make_current(WindowID p_window) {
 #ifdef GLES3_ENABLED
-	if (p_window == MAIN_WINDOW_ID && _gl_context) {
+	if (p_window == MAIN_WINDOW_ID && _gl_context != nullptr) {
 		ERR_FAIL_COND_MSG(_gl_context->make_current() != OK, "Could not make the NT OpenGL context current.");
 	}
 #endif // GLES3_ENABLED
@@ -286,7 +345,7 @@ void DisplayServerWindowsNT::gl_window_make_current(WindowID p_window) {
 
 void DisplayServerWindowsNT::release_rendering_thread() {
 #ifdef GLES3_ENABLED
-	if (_gl_context) {
+	if (_gl_context != nullptr) {
 		_gl_context->release_current();
 	}
 #endif // GLES3_ENABLED
@@ -294,7 +353,7 @@ void DisplayServerWindowsNT::release_rendering_thread() {
 
 void DisplayServerWindowsNT::swap_buffers() {
 #ifdef GLES3_ENABLED
-	if (_gl_context) {
+	if (_gl_context != nullptr) {
 		ERR_FAIL_COND_MSG(_gl_context->swap_buffers() != OK, "Could not present the NT OpenGL window.");
 	}
 #endif // GLES3_ENABLED
@@ -307,6 +366,11 @@ bool DisplayServerWindowsNT::get_swap_cancel_ok() {
 void DisplayServerWindowsNT::window_attach_instance_id(ObjectID p_instance, WindowID p_window) {
 	if (p_window == MAIN_WINDOW_ID) {
 		_instance_id = p_instance;
+#ifdef FIXED_FUNCTION_ENABLED
+		if (_renderer != nullptr) {
+			_renderer->set_main_viewport(p_instance);
+		}
+#endif // FIXED_FUNCTION_ENABLED
 	}
 }
 
@@ -381,7 +445,7 @@ bool DisplayServerWindowsNT::_apply_mouse_passthrough_polygon(const Vector<Vecto
 	}
 	// The window owns the region after a successful call.
 	if (!SetWindowRgn(_window, region, TRUE)) {
-		if (region) {
+		if (region != nullptr) {
 			DeleteObject(region);
 		}
 		ERR_FAIL_V_MSG(false, "Could not set the Windows NT mouse passthrough region.");
@@ -445,7 +509,15 @@ Size2i DisplayServerWindowsNT::_get_frame_size(const Size2i &p_client_size) cons
 }
 
 Size2i DisplayServerWindowsNT::_get_size_limit() const {
+#ifdef FIXED_FUNCTION_ENABLED
+	const Size2i limit = _renderer ? _renderer->get_max_window_size() : Size2i();
+	if (limit == Size2i() || _max_size == Size2i()) {
+		return _max_size == Size2i() ? limit : _max_size;
+	}
+	return Size2i(MIN(limit.x, _max_size.x), MIN(limit.y, _max_size.y));
+#else
 	return _max_size;
+#endif // FIXED_FUNCTION_ENABLED
 }
 
 void DisplayServerWindowsNT::window_set_max_size(Size2i p_size, WindowID p_window) {
@@ -601,19 +673,24 @@ void DisplayServerWindowsNT::window_set_vsync_mode(VSyncMode p_mode, WindowID p_
 		return;
 	}
 #ifdef VULKAN_ENABLED
-	if (_vulkan_context) {
+	if (_vulkan_context != nullptr) {
 		_vulkan_context->set_vsync_mode(p_mode);
 		_vsync = _vulkan_context->get_vsync_mode();
 		return;
 	}
 #endif // VULKAN_ENABLED
 #ifdef GLES3_ENABLED
-	if (_gl_context) {
+	if (_gl_context != nullptr) {
 		_gl_context->set_use_vsync(p_mode != VSYNC_DISABLED);
 		_vsync = p_mode == VSYNC_DISABLED ? VSYNC_DISABLED : VSYNC_ENABLED;
 		return;
 	}
 #endif // GLES3_ENABLED
+#ifdef FIXED_FUNCTION_ENABLED
+	if (p_window == MAIN_WINDOW_ID && _renderer != nullptr && _renderer->set_use_vsync(p_mode != VSYNC_DISABLED) == OK) {
+		_vsync = p_mode == VSYNC_DISABLED ? VSYNC_DISABLED : VSYNC_ENABLED;
+	}
+#endif // FIXED_FUNCTION_ENABLED
 }
 
 VSyncMode DisplayServerWindowsNT::window_get_vsync_mode(WindowID) const {
@@ -690,12 +767,20 @@ bool DisplayServerWindowsNT::can_any_window_draw() const {
 
 void DisplayServerWindowsNT::_update_client_rect(const bool p_force_callback) {
 #ifdef VULKAN_ENABLED
-	if (_vulkan_context && IsIconic(_window)) {
+	if (_vulkan_context != nullptr && IsIconic(_window)) {
 		_vulkan_context->resize(Size2i());
 	}
 #endif // VULKAN_ENABLED
 	if (!can_any_window_draw()) {
 		return;
+	}
+	if (_display_change_pending) {
+		_display_change_pending = false;
+#ifdef FIXED_FUNCTION_ENABLED
+		if (_renderer != nullptr) {
+			_renderer->notify_display_changed();
+		}
+#endif // FIXED_FUNCTION_ENABLED
 	}
 	if (_fullscreen_bounds_dirty) {
 		_fullscreen_bounds_dirty = false;
@@ -709,7 +794,7 @@ void DisplayServerWindowsNT::_update_client_rect(const bool p_force_callback) {
 	}
 	client.position -= _get_screens_origin();
 #ifdef VULKAN_ENABLED
-	if (_vulkan_context) {
+	if (_vulkan_context != nullptr) {
 		// Restore even when the size equals the last non-minimized rectangle.
 		_vulkan_context->resize(client.size);
 	}
@@ -717,6 +802,17 @@ void DisplayServerWindowsNT::_update_client_rect(const bool p_force_callback) {
 	if (!client.has_area() || (client == _last_client_rect && !p_force_callback)) {
 		return;
 	}
+#ifdef FIXED_FUNCTION_ENABLED
+	if (_renderer != nullptr && _last_client_rect.size != client.size) {
+		const Error error = _renderer->resize(client.size);
+		if (error != OK) {
+			if (error != ERR_BUSY && error != ERR_SKIP) {
+				ERR_PRINT_ONCE("Could not resize the Windows NT Fixed Function surface.");
+			}
+			return;
+		}
+	}
+#endif // FIXED_FUNCTION_ENABLED
 	_last_client_rect = client;
 	if (_rect_changed.is_valid()) {
 		_rect_changed.call(client);
@@ -731,7 +827,7 @@ LRESULT CALLBACK DisplayServerWindowsNT::_window_proc(const HWND p_window, const
 		SetWindowLongPtrW(p_window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(server));
 	}
 	auto *server = reinterpret_cast<DisplayServerWindowsNT *>(GetWindowLongPtrW(p_window, GWLP_USERDATA));
-	if (server && server->_shown) {
+	if (server != nullptr && server->_shown) {
 		return server->_handle_message(p_message, p_wparam, p_lparam);
 	}
 	return DefWindowProcW(p_window, p_message, p_wparam, p_lparam);

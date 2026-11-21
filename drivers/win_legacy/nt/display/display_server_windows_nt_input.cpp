@@ -16,14 +16,14 @@ using namespace DisplayServerEnums;
 
 void DisplayServerWindowsNT::_dispatch_input(const Ref<InputEvent> &p_event) {
 	auto *const server = static_cast<DisplayServerWindowsNT *>(get_singleton());
-	if (server && server->_input_event.is_valid()) {
+	if (server != nullptr && server->_input_event.is_valid()) {
 		server->_input_event.call(p_event);
 	}
 }
 
 void DisplayServerWindowsNT::_handle_file_drop(const WPARAM p_drop) {
 	const HDROP drop = reinterpret_cast<HDROP>(p_drop);
-	if (!drop) {
+	if (drop == nullptr) {
 		return;
 	}
 	const Callable callback = _drop_files_callback;
@@ -321,7 +321,7 @@ LRESULT DisplayServerWindowsNT::_handle_message(const UINT p_message, const WPAR
 			_dispatch_status_indicator(IndicatorID(p_wparam), p_lparam);
 			return 0;
 		case WM_MENUCOMMAND:
-			if (_native_menu) {
+			if (_native_menu != nullptr) {
 				static_cast<NativeMenuWindows *>(_native_menu)->_menu_activate(reinterpret_cast<HMENU>(p_lparam), int(p_wparam));
 			}
 			return 0;
@@ -353,7 +353,7 @@ LRESULT DisplayServerWindowsNT::_handle_message(const UINT p_message, const WPAR
 			return 0;
 		case WM_ACTIVATEAPP: {
 			MainLoop *loop = OS::get_singleton()->get_main_loop();
-			if (loop) {
+			if (loop != nullptr) {
 				_flush_keys();
 				if (!p_wparam && Input::get_singleton()->is_ignoring_joypad_on_unfocused_application()) {
 					_joypad.release_inputs();
@@ -380,6 +380,7 @@ LRESULT DisplayServerWindowsNT::_handle_message(const UINT p_message, const WPAR
 			_send_window_event(WINDOW_EVENT_FOCUS_OUT);
 			return 0;
 		case WM_DISPLAYCHANGE:
+			_display_change_pending = true;
 			_fullscreen_bounds_dirty = _fullscreen;
 			break;
 		case WM_SIZE:

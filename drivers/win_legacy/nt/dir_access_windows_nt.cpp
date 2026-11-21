@@ -57,7 +57,7 @@ Error DirAccessWindowsNT::list_dir_begin() {
 }
 
 String DirAccessWindowsNT::get_next() {
-	if (!_search) {
+	if (_search == nullptr) {
 		_current_is_dir = false;
 		_current_is_hidden = false;
 		return {};
@@ -81,7 +81,7 @@ bool DirAccessWindowsNT::current_is_hidden() const {
 }
 
 void DirAccessWindowsNT::list_dir_end() {
-	if (_search) {
+	if (_search != nullptr) {
 		FindClose(_search->handle);
 		memdelete(_search);
 		_search = nullptr;

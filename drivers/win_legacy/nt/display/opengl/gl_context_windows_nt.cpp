@@ -30,7 +30,7 @@ Error GLContextWindowsNT::initialize(const HWND p_window, const bool p_vsync) {
 	}
 
 	_context = wglCreateContext(_dc);
-	if (!_context || make_current() != OK) {
+	if (_context == nullptr || make_current() != OK) {
 		return ERR_CANT_CREATE;
 	}
 	const PROC proc = wglGetProcAddress("wglCreateContextAttribsARB");
@@ -55,7 +55,7 @@ Error GLContextWindowsNT::initialize(const HWND p_window, const bool p_vsync) {
 		0
 	};
 	const HGLRC core_context = create_context(_dc, nullptr, attributes);
-	if (!core_context) {
+	if (core_context == nullptr) {
 		return ERR_UNAVAILABLE;
 	}
 	if (!wglMakeCurrent(_dc, core_context)) {
@@ -72,7 +72,7 @@ Error GLContextWindowsNT::initialize(const HWND p_window, const bool p_vsync) {
 }
 
 Error GLContextWindowsNT::make_current() {
-	if (!_context) {
+	if (_context == nullptr) {
 		return ERR_UNCONFIGURED;
 	}
 	if (wglGetCurrentContext() != _context || wglGetCurrentDC() != _dc) {
@@ -82,7 +82,7 @@ Error GLContextWindowsNT::make_current() {
 }
 
 void GLContextWindowsNT::release_current() {
-	if (_context && wglGetCurrentContext() == _context) {
+	if (_context != nullptr && wglGetCurrentContext() == _context) {
 		ERR_FAIL_COND_MSG(!wglMakeCurrent(nullptr, nullptr), "Could not release the NT OpenGL rendering context.");
 	}
 }
@@ -96,7 +96,7 @@ Error GLContextWindowsNT::swap_buffers() {
 	// main thread while Compatibility renders on a separate thread.
 	const int interval = _use_vsync.is_set() ? 1 : 0;
 	if (_applied_vsync != interval) {
-		if (!_swap_interval || !_swap_interval(interval)) {
+		if (_swap_interval == nullptr || !_swap_interval(interval)) {
 			WARN_PRINT_ONCE("The OpenGL driver could not apply the requested VSync mode.");
 		}
 		_applied_vsync = interval;
@@ -117,13 +117,13 @@ HGLRC GLContextWindowsNT::get_context() const {
 }
 
 GLContextWindowsNT::~GLContextWindowsNT() {
-	if (_context) {
+	if (_context != nullptr) {
 		release_current();
 		if (!wglDeleteContext(_context)) {
 			ERR_PRINT("Could not delete the NT OpenGL rendering context.");
 		}
 	}
-	if (_dc) {
+	if (_dc != nullptr) {
 		ReleaseDC(_window, _dc);
 	}
 }

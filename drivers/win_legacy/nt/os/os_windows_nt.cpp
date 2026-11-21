@@ -45,7 +45,7 @@ void OS_WindowsNT::set_main_loop(MainLoop *p_main_loop) {
 }
 
 void OS_WindowsNT::delete_main_loop() {
-	if (_main_loop) {
+	if (_main_loop != nullptr) {
 		memdelete(_main_loop);
 		_main_loop = nullptr;
 	}
@@ -94,9 +94,9 @@ String OS_WindowsNT::get_name() const {
 void OS_WindowsNT::alert(const String &p_alert, const String &p_title) {
 #ifdef WIN_LEGACY_WINDOWED_ENABLED
 	DisplayServer *const display = DisplayServer::get_singleton();
-	if (display) {
+	if (display != nullptr) {
 		const HWND owner = reinterpret_cast<HWND>(intptr_t(display->window_get_native_handle(DisplayServerEnums::WINDOW_HANDLE, DisplayServerEnums::MAIN_WINDOW_ID)));
-		if (owner && MessageBoxW(owner, reinterpret_cast<LPCWSTR>(p_alert.utf16().get_data()), reinterpret_cast<LPCWSTR>(p_title.utf16().get_data()), MB_OK | MB_ICONEXCLAMATION)) {
+		if (owner != nullptr && MessageBoxW(owner, reinterpret_cast<LPCWSTR>(p_alert.utf16().get_data()), reinterpret_cast<LPCWSTR>(p_title.utf16().get_data()), MB_OK | MB_ICONEXCLAMATION)) {
 			return;
 		}
 	}
@@ -284,7 +284,7 @@ PackedByteArray OS_WindowsNT::get_stdin_buffer(int64_t p_buffer_size) {
 	PackedByteArray data;
 	ERR_FAIL_COND_V(p_buffer_size < 0 || p_buffer_size > INT32_MAX, data);
 	const HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
-	if (!input || input == INVALID_HANDLE_VALUE || p_buffer_size == 0 || data.resize(p_buffer_size) != OK) {
+	if (input == nullptr || input == INVALID_HANDLE_VALUE || p_buffer_size == 0 || data.resize(p_buffer_size) != OK) {
 		return {};
 	}
 	DWORD size = 0;
@@ -297,7 +297,7 @@ PackedByteArray OS_WindowsNT::get_stdin_buffer(int64_t p_buffer_size) {
 
 OS::StdHandleType OS_WindowsNT::_get_std_handle_type(const DWORD p_stream) {
 	const HANDLE stream = GetStdHandle(p_stream);
-	if (!stream || stream == INVALID_HANDLE_VALUE) {
+	if (stream == nullptr || stream == INVALID_HANDLE_VALUE) {
 		return STD_HANDLE_INVALID;
 	}
 

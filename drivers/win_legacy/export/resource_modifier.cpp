@@ -301,7 +301,7 @@ Error WindowsLegacyResourceModifier::modify(const Ref<EditorExportPreset> &p_pre
 	const Char16String filename = p_executable.utf16();
 	const LPCWSTR path = reinterpret_cast<LPCWSTR>(filename.get_data());
 	const HMODULE module = LoadLibraryExW(path, nullptr, LOAD_LIBRARY_AS_DATAFILE);
-	if (!module) {
+	if (module == nullptr) {
 		r_message = vformat(TTR("Could not inspect the executable resources (Windows error %d)."), GetLastError());
 		return ERR_FILE_CANT_OPEN;
 	}
@@ -310,7 +310,7 @@ Error WindowsLegacyResourceModifier::modify(const Ref<EditorExportPreset> &p_pre
 	FreeLibrary(module);
 
 	const HANDLE update = BeginUpdateResourceW(path, FALSE);
-	if (!update) {
+	if (update == nullptr) {
 		r_message = vformat(TTR("Could not open the executable for resource editing (Windows error %d)."), GetLastError());
 		return ERR_FILE_CANT_WRITE;
 	}

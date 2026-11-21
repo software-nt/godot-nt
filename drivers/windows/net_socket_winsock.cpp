@@ -110,7 +110,7 @@ void NetSocketWinSock::make_default() {
 }
 
 void NetSocketWinSock::cleanup() {
-	if (_create) {
+	if (_create != nullptr) {
 		_create = nullptr;
 		WSACleanup();
 	}

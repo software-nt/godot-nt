@@ -35,7 +35,7 @@ HICON DisplayServerWindowsNT::_create_icon_or_cursor(const Ref<Image> &p_image, 
 }
 
 void DisplayServerWindowsNT::_destroy_custom_cursor(const HCURSOR p_cursor) {
-	if (p_cursor) {
+	if (p_cursor != nullptr) {
 		if (GetCursor() == p_cursor) {
 			SetCursor(_get_system_cursor(CURSOR_ARROW));
 		}
@@ -54,7 +54,7 @@ void DisplayServerWindowsNT::_apply_mouse_cursor() {
 
 void DisplayServerWindowsNT::_update_mouse_cursor() {
 	POINT native;
-	if (_window && GetCursorPos(&native) && _get_client_rect().has_point(Point2i(native.x, native.y)) && WindowFromPoint(native) == _window) {
+	if (_window != nullptr && GetCursorPos(&native) && _get_client_rect().has_point(Point2i(native.x, native.y)) && WindowFromPoint(native) == _window) {
 		_apply_mouse_cursor();
 	}
 }

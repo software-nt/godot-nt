@@ -75,10 +75,10 @@ Error AudioDriverWaveOut::_start_capture(Capture *&r_capture, const UINT p_id, i
 
 Error AudioDriverWaveOut::input_start() {
 	const MutexLock lock(_mutex);
-	if (!_playback || _stop.is_set()) {
+	if (_playback == nullptr || _stop.is_set()) {
 		return ERR_UNAVAILABLE;
 	}
-	if (_capture && _capture->running) {
+	if (_capture != nullptr && _capture->running) {
 		return OK;
 	}
 	if (_stop_capture(_capture) != OK || _stop_capture(_retired_capture) != OK) {
@@ -107,7 +107,7 @@ void AudioDriverWaveOut::set_input_device(const String &p_name) {
 	if (device.name == _input_device || _stop.is_set()) {
 		return;
 	}
-	if (_capture && _capture->running) {
+	if (_capture != nullptr && _capture->running) {
 		if (_stop_capture(_retired_capture) != OK) {
 			return;
 		}
@@ -135,7 +135,7 @@ void AudioDriverWaveOut::set_input_device(const String &p_name) {
 }
 
 void AudioDriverWaveOut::_capture_input() {
-	if (!_capture || !_capture->running) {
+	if (_capture == nullptr || !_capture->running) {
 		return;
 	}
 	const int channels = _capture->channels;
@@ -162,11 +162,11 @@ void AudioDriverWaveOut::_capture_input() {
 }
 
 Error AudioDriverWaveOut::_stop_capture(Capture *&r_capture) {
-	if (!r_capture) {
+	if (r_capture == nullptr) {
 		return OK;
 	}
 	r_capture->running = false;
-	if (r_capture->device) {
+	if (r_capture->device != nullptr) {
 		waveInReset(r_capture->device);
 		for (WAVEHDR &header : r_capture->headers) {
 			if (header.dwFlags & WHDR_PREPARED) {

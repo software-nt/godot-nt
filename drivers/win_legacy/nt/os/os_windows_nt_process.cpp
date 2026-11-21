@@ -29,10 +29,10 @@ struct ProcessPipeWindowsNT {
 	ProcessPipeWindowsNT &operator=(const ProcessPipeWindowsNT &) = delete;
 
 	~ProcessPipeWindowsNT() {
-		if (read) {
+		if (read != nullptr) {
 			CloseHandle(read);
 		}
-		if (write) {
+		if (write != nullptr) {
 			CloseHandle(write);
 		}
 	}
@@ -83,7 +83,7 @@ void OS_WindowsNT::_append_process_output(String &r_output, Mutex *const p_mutex
 		output = String::utf8(p_bytes, p_size);
 	}
 
-	if (p_mutex) {
+	if (p_mutex != nullptr) {
 		const MutexLock lock(*p_mutex);
 		r_output += output;
 	} else {
@@ -141,7 +141,7 @@ Error OS_WindowsNT::execute(const String &p_path, const List<String> &p_argument
 	startup.cb = sizeof(startup);
 	PROCESS_INFORMATION process = {};
 	HANDLE reader = nullptr;
-	if (r_output) {
+	if (r_output != nullptr) {
 		// Keep the child pipe ends private to this launch.
 		const MutexLock lock(_process_launch_mutex);
 		ProcessPipeWindowsNT output;
@@ -167,7 +167,7 @@ Error OS_WindowsNT::execute(const String &p_path, const List<String> &p_argument
 	}
 
 	Error error = OK;
-	if (reader) {
+	if (reader != nullptr) {
 		const int CHUNK_SIZE = 4096;
 		LocalVector<char> bytes;
 		int pending = 0;
@@ -205,7 +205,7 @@ Error OS_WindowsNT::execute(const String &p_path, const List<String> &p_argument
 		error = FAILED;
 	}
 	CloseHandle(process.hProcess);
-	if (error == OK && r_exit_code) {
+	if (error == OK && r_exit_code != nullptr) {
 		*r_exit_code = int(exit_code);
 	}
 	return error;
@@ -251,7 +251,7 @@ Dictionary OS_WindowsNT::execute_with_pipe(const String &p_path, const List<Stri
 void OS_WindowsNT::_track_child_process(const PROCESS_INFORMATION &p_process) {
 	const MutexLock lock(_process_mutex);
 	ChildProcess *const previous = _child_processes.getptr(p_process.dwProcessId);
-	if (previous && previous->handle) {
+	if (previous != nullptr && previous->handle != nullptr) {
 		CloseHandle(previous->handle);
 	}
 	_child_processes.insert(p_process.dwProcessId, ChildProcess{ p_process.hProcess });
@@ -266,7 +266,7 @@ Error OS_WindowsNT::create_process(const String &p_path, const List<String> &p_a
 		return error;
 	}
 	_track_child_process(process);
-	if (r_child_id) {
+	if (r_child_id != nullptr) {
 		*r_child_id = process.dwProcessId;
 	}
 	return OK;
@@ -276,8 +276,8 @@ Error OS_WindowsNT::kill(const ProcessID &p_pid) {
 	ERR_FAIL_COND_V(p_pid <= 0 || p_pid > MAXDWORD, ERR_INVALID_PARAMETER);
 	const MutexLock lock(_process_mutex);
 	ChildProcess *const child = _child_processes.getptr(p_pid);
-	if (child) {
-		if (!child->handle || !TerminateProcess(child->handle, 0)) {
+	if (child != nullptr) {
+		if (child->handle == nullptr || !TerminateProcess(child->handle, 0)) {
 			return FAILED;
 		}
 		CloseHandle(child->handle);
@@ -286,7 +286,7 @@ Error OS_WindowsNT::kill(const ProcessID &p_pid) {
 	}
 
 	const HANDLE process = OpenProcess(PROCESS_TERMINATE, FALSE, DWORD(p_pid));
-	if (!process) {
+	if (process == nullptr) {
 		return FAILED;
 	}
 	const bool terminated = TerminateProcess(process, 0);
@@ -295,7 +295,7 @@ Error OS_WindowsNT::kill(const ProcessID &p_pid) {
 }
 
 bool OS_WindowsNT::_poll_child_process(ChildProcess &r_child) {
-	if (!r_child.handle) {
+	if (r_child.handle == nullptr) {
 		return false;
 	}
 	// STILL_ACTIVE (259) is also a valid exit code for a signaled process.
@@ -321,7 +321,7 @@ bool OS_WindowsNT::is_process_running(const ProcessID &p_pid) const {
 int OS_WindowsNT::get_process_exit_code(const ProcessID &p_pid) const {
 	const MutexLock lock(_process_mutex);
 	ChildProcess *const child = _child_processes.getptr(p_pid);
-	if (!child || _poll_child_process(*child)) {
+	if (child == nullptr || _poll_child_process(*child)) {
 		return -1;
 	}
 	return child->exit_code;
@@ -330,7 +330,7 @@ int OS_WindowsNT::get_process_exit_code(const ProcessID &p_pid) const {
 void OS_WindowsNT::_close_child_processes() {
 	const MutexLock lock(_process_mutex);
 	for (const KeyValue<ProcessID, ChildProcess> &entry : _child_processes) {
-		if (entry.value.handle) {
+		if (entry.value.handle != nullptr) {
 			CloseHandle(entry.value.handle);
 		}
 	}

@@ -11,11 +11,11 @@ String OS_WindowsNT::get_system_ca_certificates() {
 	constexpr DWORD CERT_NOT_FOUND = static_cast<DWORD>(CRYPT_E_NOT_FOUND);
 	constexpr int PEM_LINE_WIDTH = 64;
 	const HCERTSTORE roots = CertOpenStore(CERT_STORE_PROV_SYSTEM_W, 0, 0, FLAGS, L"ROOT");
-	if (!roots) {
+	if (roots == nullptr) {
 		return String();
 	}
 	const HCERTSTORE disallowed = CertOpenStore(CERT_STORE_PROV_SYSTEM_W, 0, 0, FLAGS, L"Disallowed");
-	if (!disallowed) {
+	if (disallowed == nullptr) {
 		const DWORD error = GetLastError();
 		if (error != CERT_NOT_FOUND && error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND) {
 			CertCloseStore(roots, 0);
@@ -35,9 +35,9 @@ String OS_WindowsNT::get_system_ca_certificates() {
 				size == sizeof(disallowed_since) && CompareFileTime(&now, &disallowed_since) >= 0) {
 			continue;
 		}
-		if (disallowed) {
+		if (disallowed != nullptr) {
 			const PCCERT_CONTEXT match = CertFindCertificateInStore(disallowed, certificate->dwCertEncodingType, 0, CERT_FIND_EXISTING, certificate, nullptr);
-			if (match) {
+			if (match != nullptr) {
 				CertFreeCertificateContext(match);
 				continue;
 			}
@@ -60,7 +60,7 @@ String OS_WindowsNT::get_system_ca_certificates() {
 		pem += "-----END CERTIFICATE-----\n";
 	}
 	complete = complete && GetLastError() == CERT_NOT_FOUND;
-	if (disallowed) {
+	if (disallowed != nullptr) {
 		CertCloseStore(disallowed, 0);
 	}
 	CertCloseStore(roots, 0);

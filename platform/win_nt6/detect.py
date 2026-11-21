@@ -43,10 +43,17 @@ def get_opts():
         ("mingw_prefix", "MinGW-w64 toolchain root (overrides environment discovery)", ""),
         BoolVariable("use_llvm", "Use LLVM-MinGW (required for ARM)", '${arch in ("arm32", "arm64")}'),
         BoolVariable("use_static_cpp", "Link the compiler runtime statically", True),
+        BoolVariable(
+            "d3d3_software", "Build the Fixed Function Direct3D 3 software device backend (x86_32 only)", False
+        ),
+        BoolVariable("d3d7", "Build the Fixed Function Direct3D 7 device backend (x86_32 only)", False),
+        BoolVariable("d3d9", "Build the Fixed Function Direct3D 9 device backend", True),
+        BoolVariable("opengl1", "Build the Fixed Function OpenGL 1.1 device backend", '${arch != "arm32"}'),
     ]
 
 
 def get_flags():
+    # Windows RT has native D3D9, but no system OpenGL implementation.
     flags = nt_build.get_flags("x86_64", opengl3='${arch != "arm32"}')
     flags["module_glslang_enabled"] = "${rendering_device}"
     return flags
@@ -66,6 +73,11 @@ def configure(env):
             _fail("win_nt6 RenderingDevice requires vulkan=yes.")
         if env["d3d12"] or env["metal"]:
             _fail("win_nt6 supports Vulkan RenderingDevice only. Use d3d12=no metal=no.")
+    if env["d3d7"] and arch != "x86_32":
+        _fail("Direct3D 7 requires arch=x86_32. Use d3d7=no for other architectures.")
+    if env.get("d3d3_software", False) and arch != "x86_32":
+        _fail("Direct3D 3 Software requires arch=x86_32. Use d3d3_software=no for other architectures.")
+
     # 0x0601 = Windows 7, 0x0602 = Windows 8, 0x0603 = Windows 8.1.
     # 0x0A00 = Both Windows 10 and Windows 11 (Microsoft failed at counting).
     minimum_int = {"arm32": 0x0602, "arm64": 0x0A00}.get(arch, 0x0601)

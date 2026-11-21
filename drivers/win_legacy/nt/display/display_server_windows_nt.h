@@ -8,6 +8,9 @@
 
 #include <imm.h>
 
+#ifdef FIXED_FUNCTION_ENABLED
+class FixedFunctionWindows;
+#endif // FIXED_FUNCTION_ENABLED
 class GLContextWindowsNT;
 class VulkanContextWindowsNT;
 class NativeMenu;
@@ -54,6 +57,9 @@ class DisplayServerWindowsNT : public DisplayServer {
 	HIMC _ime_context = nullptr;
 	HKL _keyboard_label_layout = nullptr;
 	Key _keyboard_letter_labels['Z' - 'A' + 1] = {};
+#ifdef FIXED_FUNCTION_ENABLED
+	FixedFunctionWindows *_renderer = nullptr;
+#endif // FIXED_FUNCTION_ENABLED
 	GLContextWindowsNT *_gl_context = nullptr;
 	VulkanContextWindowsNT *_vulkan_context = nullptr;
 	NativeMenu *_native_menu = nullptr;
@@ -73,6 +79,7 @@ class DisplayServerWindowsNT : public DisplayServer {
 	bool _shown = false;
 	bool _fullscreen = false;
 	bool _fullscreen_bounds_dirty = false;
+	bool _display_change_pending = false;
 	bool _mouse_inside = false;
 	bool _mouse_focused = false;
 	bool _mouse_focus_pending = false;

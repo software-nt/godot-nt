@@ -207,7 +207,7 @@ Ref<Image> DisplayServerWindowsNT::_read_clipboard_bitmap(const HBITMAP p_bitmap
 	info.bmiHeader.biPlanes = 1;
 	info.bmiHeader.biBitCount = 32;
 	const HDC dc = CreateCompatibleDC(nullptr);
-	if (!dc) {
+	if (dc == nullptr) {
 		return Ref<Image>();
 	}
 	uint8_t *const data = rgba.ptrw();
@@ -224,7 +224,7 @@ Ref<Image> DisplayServerWindowsNT::_read_clipboard_bitmap(const HBITMAP p_bitmap
 }
 
 Ref<Image> DisplayServerWindowsNT::clipboard_get_image() const {
-	if (!_window || !OpenClipboard(_window)) {
+	if (_window == nullptr || !OpenClipboard(_window)) {
 		return Ref<Image>();
 	}
 
@@ -245,14 +245,14 @@ Ref<Image> DisplayServerWindowsNT::clipboard_get_image() const {
 			continue;
 		}
 		const HANDLE data = GetClipboardData(format);
-		if (!data) {
+		if (data == nullptr) {
 			continue;
 		}
 		if (format == CF_BITMAP) {
 			image = _read_clipboard_bitmap(static_cast<HBITMAP>(data));
 		} else {
 			const auto *const source = static_cast<const uint8_t *>(GlobalLock(data));
-			if (source) {
+			if (source != nullptr) {
 				const SIZE_T size = GlobalSize(data);
 				image = format == png ? _decode_clipboard_png(source, size) : _decode_clipboard_dib(source, size);
 				GlobalUnlock(data);

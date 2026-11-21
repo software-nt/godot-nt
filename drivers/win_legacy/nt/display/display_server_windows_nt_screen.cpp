@@ -92,7 +92,7 @@ Rect2i DisplayServerWindowsNT::screen_get_usable_rect(int p_screen) const {
 
 int DisplayServerWindowsNT::screen_get_dpi(int) const {
 	const HDC dc = GetDC(nullptr);
-	if (!dc) {
+	if (dc == nullptr) {
 		return 96;
 	}
 	const int dpi = GetDeviceCaps(dc, LOGPIXELSX);
@@ -152,7 +152,7 @@ void DisplayServerWindowsNT::window_set_current_screen(int p_screen, WindowID p_
 	}
 	const HMONITOR current = _get_window_monitor(_window, MONITOR_DEFAULTTONEAREST);
 	const HMONITOR target = _get_monitor(p_screen);
-	if (!target || target == current) {
+	if (target == nullptr || target == current) {
 		return;
 	}
 	if (_fullscreen) {
