@@ -114,6 +114,9 @@ def configure(env, minimum):
     env.msvc = "mingw" not in env["TOOLS"]
     if env.msvc:
         env.Append(CPPDEFINES=["TYPED_METHOD_BIND"])
+        if minimum < 0x0600:
+            # Mbed TLS's MSVC path otherwise requires Vista's inet_pton.
+            env.Append(CPPDEFINES=["MBEDTLS_TEST_SW_INET_PTON"])
         env.Append(CCFLAGS=["/MT" if env["use_static_cpp"] else "/MD", "/utf-8", "/bigobj", "/fp:strict"])
         subsystem = "WINDOWS" if env["win_legacy_windowed"] else "CONSOLE"
         env.Append(LINKFLAGS=[f"/SUBSYSTEM:{subsystem}", "/STACK:8388608", "/INCREMENTAL:NO"])
@@ -138,6 +141,7 @@ def configure(env, minimum):
             env.Append(CCFLAGS=["-Wa,-mbig-obj"])
         env.Append(LINKFLAGS=["-mwindows" if env["win_legacy_windowed"] else "-mconsole", "-Wl,--stack,8388608"])
         env.Append(LIBS=system_libs)
+        legacy_build.link_crt_thread_atexit(env)
         major = minimum >> 8
         minor = minimum & 0xFF
         # MinGW's load config lacks the GS cookie required by Windows for
