@@ -32,6 +32,8 @@
 
 #include "core/error_macros.h"
 
+#include <cfloat>
+
 RandomPCG Math::default_rand(RandomPCG::DEFAULT_SEED, RandomPCG::DEFAULT_INC);
 
 #define PHI 0x9e3779b9
@@ -128,7 +130,13 @@ double Math::ease(double p_x, double p_c) {
 
 double Math::stepify(double p_value, double p_step) {
 	if (p_step != 0) {
-		p_value = Math::floor(p_value / p_step + 0.5) * p_step;
+		// Round the quotient to double before the half-step tie test on x87.
+#if FLT_EVAL_METHOD == 2
+		const volatile double quotient = p_value / p_step;
+#else
+		const double quotient = p_value / p_step;
+#endif // FLT_EVAL_METHOD == 2
+		p_value = Math::floor(quotient + 0.5) * p_step;
 	}
 	return p_value;
 }
