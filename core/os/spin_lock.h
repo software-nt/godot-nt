@@ -39,7 +39,7 @@
 // sizes match the assumed cache line. We can't use align attributes
 // because these objects may end up unaligned in semi-tightly packed arrays.
 
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(__clang__) && (defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64))
 #include <intrin.h>
 #endif
 
@@ -68,7 +68,7 @@ public:
 #include <atomic>
 
 _ALWAYS_INLINE_ static void _cpu_pause() {
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && !defined(__clang__)
 // ----- MSVC.
 #if defined(_M_ARM) || defined(_M_ARM64) // ARM.
 	__yield();
