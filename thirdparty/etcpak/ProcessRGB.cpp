@@ -12,7 +12,7 @@
 #include "ProcessRGB.hpp"
 #include "Tables.hpp"
 #include "Vector.hpp"
-#if defined __SSE4_1__ || defined __AVX2__ || defined _MSC_VER
+#if defined __SSE4_1__ || defined __AVX2__ || (defined _MSC_VER && !defined __clang__)
 #  ifdef _MSC_VER
 #    include <intrin.h>
 #    include <Windows.h>

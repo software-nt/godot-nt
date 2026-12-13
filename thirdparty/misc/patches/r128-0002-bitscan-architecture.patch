@@ -1,0 +1,12 @@
+diff --git a/thirdparty/misc/r128.h b/thirdparty/misc/r128.h
+--- a/thirdparty/misc/r128.h
++++ b/thirdparty/misc/r128.h
+@@ -652,7 +652,7 @@
+    } else {
+       return 64;
+    }
+-#elif defined(_MSC_VER)
++#elif defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_ARM))
+    unsigned long idx;
+    if (_BitScanReverse(&idx, (R128_U32)(x >> 32))) {
+       return 31 - (int)idx;

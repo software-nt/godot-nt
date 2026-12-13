@@ -55,7 +55,7 @@ STATIC_ASSERT_INCOMPLETE_TYPE(class, Object);
 #define _CRT_SECURE_NO_WARNINGS // to disable build-time warning which suggested to use strcpy_s instead strcpy
 #endif
 
-#if defined(MINGW_ENABLED) || defined(_MSC_VER)
+#ifdef _MSC_VER
 #define snprintf _snprintf_s
 #endif
 
@@ -2399,7 +2399,10 @@ static double built_in_strtod(
 	};
 
 	bool sign, expSign = false;
-	double fraction, dblExp;
+	// Round the mantissa to double before applying the exponent. Extra x87
+	// precision can otherwise turn a finite DBL_MAX string into infinity.
+	volatile double fraction;
+	double dblExp;
 	const double *d;
 	const C *p;
 	int c;
@@ -2562,9 +2565,9 @@ static double built_in_strtod(
 		}
 	}
 	if (expSign) {
-		fraction /= dblExp;
+		fraction = fraction / dblExp;
 	} else {
-		fraction *= dblExp;
+		fraction = fraction * dblExp;
 	}
 
 done:

@@ -1411,7 +1411,11 @@ static BOOL U_CALLCONV getIcuDataDirectoryUnderWindowsDirectory(char* directoryB
     wchar_t windowsPath[MAX_PATH];
     char windowsPathUtf8[MAX_PATH];
 
+#if (defined(WIN_NT4_ENABLED) || defined(WIN_NT5_ENABLED)) && _WIN32_WINNT < 0x0500
+    UINT length = GetWindowsDirectoryW(windowsPath, UPRV_LENGTHOF(windowsPath));
+#else
     UINT length = GetSystemWindowsDirectoryW(windowsPath, UPRV_LENGTHOF(windowsPath));
+#endif // (defined(WIN_NT4_ENABLED) || defined(WIN_NT5_ENABLED)) && _WIN32_WINNT < 0x0500
     if ((length > 0) && (length < (UPRV_LENGTHOF(windowsPath) - 1))) {
         // Convert UTF-16 to a UTF-8 string.
         UErrorCode status = U_ZERO_ERROR;
@@ -1821,6 +1825,20 @@ The leftmost codepage (.xxx) wins.
         return gCorrectedPOSIXLocale;
     }
 
+#if defined(WIN_NT4_ENABLED) || defined(WIN_NT5_ENABLED) || defined(WIN_9X_ENABLED)
+    // Legacy Windows provides a numeric user locale. Map it through ICU's built-in table.
+    correctedPOSIXLocale = static_cast<char *>(uprv_malloc(POSIX_LOCALE_CAPACITY));
+    if (correctedPOSIXLocale != nullptr) {
+        uprv_convertToPosix(GetUserDefaultLCID(), correctedPOSIXLocale, POSIX_LOCALE_CAPACITY, &status);
+        if (status == U_ZERO_ERROR) {
+            gCorrectedPOSIXLocale = correctedPOSIXLocale;
+            gCorrectedPOSIXLocaleHeapAllocated = true;
+            ucln_common_registerCleanup(UCLN_COMMON_PUTIL, putil_cleanup);
+        } else {
+            uprv_free(correctedPOSIXLocale);
+        }
+    }
+#else
     // No cached value, need to determine the current value
     static WCHAR windowsLocale[LOCALE_NAME_MAX_LENGTH] = {};
     int length = GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT, LOCALE_SNAME, windowsLocale, LOCALE_NAME_MAX_LENGTH);
@@ -1875,6 +1893,8 @@ The leftmost codepage (.xxx) wins.
             }
         }
     }
+
+#endif // defined(WIN_NT4_ENABLED) || defined(WIN_NT5_ENABLED)
 
     // If unable to find a locale we can agree upon, use en-US by default
     if (gCorrectedPOSIXLocale == nullptr) {

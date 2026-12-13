@@ -126,11 +126,12 @@ extern "C" {
  */
 #define SDL_TriggerBreakpoint() TriggerABreakpointInAPlatformSpecificManner
 
-#elif defined(_MSC_VER) && _MSC_VER >= 1310
+#elif defined(_MSC_VER) && _MSC_VER >= 1310 && \
+      (defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64) || defined(_M_ARM64EC))
     /* Don't include intrin.h here because it contains C++ code */
     extern void __cdecl __debugbreak(void);
     #define SDL_TriggerBreakpoint() __debugbreak()
-#elif defined(__MINGW32__)
+#elif defined(__MINGW32__) && (defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__))
     #include <_mingw.h>
     #ifdef __MINGW64_VERSION_MAJOR
     #include <intrin.h>

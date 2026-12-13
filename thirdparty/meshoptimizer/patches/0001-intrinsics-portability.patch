@@ -1,0 +1,12 @@
+diff --git a/thirdparty/meshoptimizer/vertexfilter.cpp b/thirdparty/meshoptimizer/vertexfilter.cpp
+--- a/thirdparty/meshoptimizer/vertexfilter.cpp
++++ b/thirdparty/meshoptimizer/vertexfilter.cpp
+@@ -42,7 +42,7 @@
+ #include <stdint.h>
+ #endif
+ 
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+ #include <intrin.h>
+ #endif
+ 

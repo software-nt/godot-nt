@@ -1,0 +1,26 @@
+diff --git a/thirdparty/brotli/common/platform.h b/thirdparty/brotli/common/platform.h
+--- a/thirdparty/brotli/common/platform.h
++++ b/thirdparty/brotli/common/platform.h
+@@ -611,12 +611,13 @@
+ #if BROTLI_ENABLE_DUMP
+   BROTLI_UNUSED(&BrotliDump);
+ #endif
++}
+ 
+ #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_I86)) && \
+     !defined(_M_ARM64EC)
+ /* _mm_prefetch() is not defined outside of x86/x64 */
+ /* https://msdn.microsoft.com/fr-fr/library/84szxsww(v=vs.90).aspx */
+-#include <mmintrin.h>
++#include <xmmintrin.h>
+ #define PREFETCH_L1(ptr) _mm_prefetch((const char*)(ptr), _MM_HINT_T0)
+ #define PREFETCH_L2(ptr) _mm_prefetch((const char*)(ptr), _MM_HINT_T1)
+ #elif BROTLI_GNUC_HAS_BUILTIN(__builtin_prefetch, 3, 1, 0)
+@@ -650,7 +651,6 @@
+ #elif defined(BROTLI_TZCNT64)
+ #define BROTLI_MAX_SIMD_QUALITY 6
+ #endif
+-}
+ 
+ #if BROTLI_GNUC_HAS_BUILTIN(__builtin_trap, 3, 0, 0)
+ #define BROTLI_CRASH() (void)__builtin_trap()

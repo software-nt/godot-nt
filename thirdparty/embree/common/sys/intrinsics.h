@@ -5,7 +5,7 @@
 
 #include "platform.h"
 
-#if defined(__WIN32__)
+#if defined(__WIN32__) && (defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64) || defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__))
 #include <intrin.h>
 #endif
 
@@ -64,7 +64,7 @@ namespace embree
 /// Windows Platform
 ////////////////////////////////////////////////////////////////////////////////
   
-#if defined(__WIN32__) && !defined(__INTEL_LLVM_COMPILER)
+#if defined(__WIN32__) && !defined(__INTEL_LLVM_COMPILER) && (defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64) || defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__))
   
   __forceinline size_t read_tsc()  
   {

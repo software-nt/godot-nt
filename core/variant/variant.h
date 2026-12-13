@@ -481,7 +481,9 @@ public:
 	operator Vector<Variant>() const;
 	operator Vector<StringName>() const;
 
-	template <typename T, std::enable_if_t<std::is_enum_v<T>, int> = 0>
+	// Avoid emitting a variable-template specialization for every conversion
+	// candidate: Clang's Microsoft mangler cannot represent PowerPC's __ibm128.
+	template <typename T, std::enable_if_t<std::is_enum<T>::value, int> = 0>
 	_FORCE_INLINE_ operator T() const { return static_cast<T>(operator int64_t()); }
 	template <typename T>
 	_FORCE_INLINE_ operator BitField<T>() const { return static_cast<T>(operator uint64_t()); }
@@ -555,7 +557,7 @@ public:
 
 	Variant(const IPAddress &p_address);
 
-	template <typename T, std::enable_if_t<std::is_enum_v<T>, int> = 0>
+	template <typename T, std::enable_if_t<std::is_enum<T>::value, int> = 0>
 	_FORCE_INLINE_ Variant(T p_enum) :
 			Variant(static_cast<int64_t>(p_enum)) {}
 	template <typename T>

@@ -719,9 +719,15 @@ extern const char* EXRGetSpectralUnits(const EXRHeader *exr_header);
 #endif
 #include <windows.h>  // for UTF-8 and memory-mapping
 
-#if !defined(WINAPI_FAMILY) || (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP)
+#ifdef WIN_9X_ENABLED
+#include "platform/win_9x/file_stdio_windows_9x.h"
+#endif // WIN_9X_ENABLED
+
+// The existing buffered fallback avoids NT-only file calls on Windows 9x.
+// NT4 lacks GetFileSizeEx; use buffered access for explicitly older API targets.
+#if !defined(WIN_9X_ENABLED) && (!defined(_WIN32_WINNT) || _WIN32_WINNT >= 0x0500) && (!defined(WINAPI_FAMILY) || (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
 #define TINYEXR_USE_WIN32_MMAP (1)
-#endif
+#endif // !defined(WIN_9X_ENABLED) && (!defined(_WIN32_WINNT) || _WIN32_WINNT >= 0x0500) && (!defined(WINAPI_FAMILY) || (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
 
 #elif defined(__linux__) || defined(__unix__)
 #include <fcntl.h>     // for open()
@@ -8352,7 +8358,11 @@ struct MemoryMappedFile {
       return;
     }
 #else
+#ifdef WIN_9X_ENABLED
+    FILE *fp = windows9x_fopen_utf8(filename, "rb");
+#else
     FILE *fp = fopen(filename, "rb");
+#endif // WIN_9X_ENABLED
     if (!fp) {
       return;
     }
@@ -9621,8 +9631,10 @@ int SaveEXRImageToFile(const EXRImage *exr_image, const EXRHeader *exr_header,
 #endif
 
   FILE *fp = NULL;
-#ifdef _WIN32
-#if defined(_MSC_VER) || (defined(MINGW_HAS_SECURE_API) && MINGW_HAS_SECURE_API) // MSVC, MinGW GCC, or Clang
+#if defined(WIN_9X_ENABLED)
+  fp = windows9x_fopen_utf8(filename, "wb");
+#elif defined(_WIN32)
+#if defined(_MSC_VER)
   errno_t errcode =
       _wfopen_s(&fp, tinyexr::UTF8ToWchar(filename).c_str(), L"wb");
   if (errcode != 0) {
@@ -9630,8 +9642,12 @@ int SaveEXRImageToFile(const EXRImage *exr_image, const EXRHeader *exr_header,
                              err);
     return TINYEXR_ERROR_CANT_WRITE_FILE;
   }
+#elif defined(__MINGW32__)
+  // MSVCRT exports _wfopen_s only from Windows Vista, and MinGW-w64 14 no
+  // longer defines MINGW_HAS_SECURE_API. _wfopen keeps Unicode paths.
+  fp = _wfopen(tinyexr::UTF8ToWchar(filename).c_str(), L"wb");
 #else
-  // Unknown compiler or MinGW without MINGW_HAS_SECURE_API.
+  // Unknown compiler.
   fp = fopen(filename, "wb");
 #endif
 #else
@@ -9691,8 +9707,10 @@ int SaveEXRMultipartImageToFile(const EXRImage* exr_images,
   }
 
   FILE *fp = NULL;
-#ifdef _WIN32
-#if defined(_MSC_VER) || (defined(MINGW_HAS_SECURE_API) && MINGW_HAS_SECURE_API) // MSVC, MinGW GCC, or Clang.
+#if defined(WIN_9X_ENABLED)
+  fp = windows9x_fopen_utf8(filename, "wb");
+#elif defined(_WIN32)
+#if defined(_MSC_VER)
   errno_t errcode =
     _wfopen_s(&fp, tinyexr::UTF8ToWchar(filename).c_str(), L"wb");
   if (errcode != 0) {
@@ -9700,8 +9718,12 @@ int SaveEXRMultipartImageToFile(const EXRImage* exr_images,
                              err);
     return TINYEXR_ERROR_CANT_WRITE_FILE;
   }
+#elif defined(__MINGW32__)
+  // MSVCRT exports _wfopen_s only from Windows Vista, and MinGW-w64 14 no
+  // longer defines MINGW_HAS_SECURE_API. _wfopen keeps Unicode paths.
+  fp = _wfopen(tinyexr::UTF8ToWchar(filename).c_str(), L"wb");
 #else
-  // Unknown compiler or MinGW without MINGW_HAS_SECURE_API.
+  // Unknown compiler.
   fp = fopen(filename, "wb");
 #endif
 #else
@@ -10770,15 +10792,21 @@ int ParseEXRVersionFromFile(EXRVersion *version, const char *filename) {
   }
 
   FILE *fp = NULL;
-#ifdef _WIN32
-#if defined(_MSC_VER) || (defined(MINGW_HAS_SECURE_API) && MINGW_HAS_SECURE_API) // MSVC, MinGW GCC, or Clang.
+#if defined(WIN_9X_ENABLED)
+  fp = windows9x_fopen_utf8(filename, "rb");
+#elif defined(_WIN32)
+#if defined(_MSC_VER)
   errno_t err = _wfopen_s(&fp, tinyexr::UTF8ToWchar(filename).c_str(), L"rb");
   if (err != 0) {
     // TODO(syoyo): return wfopen_s erro code
     return TINYEXR_ERROR_CANT_OPEN_FILE;
   }
+#elif defined(__MINGW32__)
+  // MSVCRT exports _wfopen_s only from Windows Vista, and MinGW-w64 14 no
+  // longer defines MINGW_HAS_SECURE_API. _wfopen keeps Unicode paths.
+  fp = _wfopen(tinyexr::UTF8ToWchar(filename).c_str(), L"rb");
 #else
-  // Unknown compiler or MinGW without MINGW_HAS_SECURE_API.
+  // Unknown compiler.
   fp = fopen(filename, "rb");
 #endif
 #else

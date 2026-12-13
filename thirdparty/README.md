@@ -95,6 +95,8 @@ Patches:
 - `0005-unused-typedef.patch` ([GH-111445](https://github.com/godotengine/godot/pull/111445))
 - `0006-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
 - `0007-unused-value.patch` ([GH-125561](https://github.com/godotengine/godot/pull/125561))
+- `0008-legacy-windows-fopen.patch`: Use the existing buffered file-open path on older Windows CRTs without `fopen_s`.
+- `0009-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## brotli
@@ -108,6 +110,12 @@ Files extracted from upstream source:
 - `common/`, `dec/` and `include/` folders from `c/`,
   minus the `dictionary.bin*` files
 - `LICENSE`
+
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
+- `0002-clang-stdint.patch`: Use Clang's standard integer types when targeting an old Microsoft ABI.
+- `0003-prefetch-scope.patch`: Define prefetch intrinsics outside of the unused-function suppression helper and include the SSE header.
 
 
 ## certs
@@ -235,9 +243,11 @@ Patches:
 - `0004-mingw-no-cpuidex.patch` ([GH-92488](https://github.com/godotengine/godot/pull/92488))
 - `0005-mingw-llvm-arm64.patch` ([GH-93364](https://github.com/godotengine/godot/pull/93364))
 - `0006-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
+- `0007-win-nt5-compatibility.patch` (NT5 condition variables, affinity, and optional large pages)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.
+- `0008-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## enet
@@ -281,6 +291,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-remove-bc7enc.patch` ([GH-101362](https://github.com/godotengine/godot/pull/101362))
+- `0002-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## fonts
@@ -487,6 +498,11 @@ Files extracted from upstream source:
   - All the `.cc`, `.h`, `.hh` files
   - Except `main.cc`, `harfbuzz*.cc`, `harfrust.cc`, `failing-alloc.c`, `test*.cc`, `hb-gpu*.*`, `hb-wasm*.*`, `hb-harfrust.cc`, `wasm/*`, `ms-use/*`, `rust/*`
 
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
+- `0002-clang-stdint.patch`: Use Clang's standard integer types even when targeting an old Microsoft ABI.
+
 
 ## icu4c
 
@@ -520,6 +536,9 @@ Patches:
 
 - `0001-ustr-literals.patch` ([GH-124792](https://github.com/godotengine/godot/pull/124792))
 - `0002-tuple-include.patch` ([GH-124792](https://github.com/godotengine/godot/pull/124792))
+- `0003-win-nt5-locale.patch` (Use legacy locale and time-zone APIs on Windows NT 5.)
+- `0004-nt4-windows-directory.patch` (Avoid the Windows 2000 directory API when targeting NT4.)
+- `0005-win9x-compatibility.patch` (Use legacy locale mapping and avoid unused NT time-zone imports on Windows 9x.)
 
 
 ## jolt_physics
@@ -536,6 +555,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-backport-upstream-commit-63f2f57.patch` ([GH-121974](https://github.com/godotengine/godot/pull/121974))
+- `0002-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## libbacktrace
@@ -604,6 +624,9 @@ Patches:
 - `0001-external-basisu.patch` ([GH-76572](https://github.com/godotengine/godot/pull/76572))
 - `0002-disable-astc-block-ext.patch` ([GH-76572](https://github.com/godotengine/godot/pull/76572))
 - `0003-basisu-1.60.patch` ([GH-103968](https://github.com/godotengine/godot/pull/103968))
+- `0004-win-nt5-wide-fopen.patch` uses the Windows 2000 CRT's Unicode file-opening API.
+- `0005-win9x-file-io.patch` uses the platform's lossless UTF-8-to-ANSI stdio bridge on Windows 9x.
+- `0006-texture2-stdint.patch`: Include the standard integer types used directly by the texture writer.
 
 
 ## libogg
@@ -697,6 +720,7 @@ File extracted from upstream source:
 Patches:
 
 - `0001-missing-include.patch` ([GH-120018](https://github.com/godotengine/godot/pull/120018))
+- `0002-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## mbedtls
@@ -735,6 +759,10 @@ Files extracted from upstream repository:
 
 - All files in `src/`
 - `LICENSE.md`
+
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## metal-cpp
@@ -804,6 +832,11 @@ Patches:
 - `0001-minixml-fix-buffer-read-overflow.patch` ([GH-124962](https://github.com/godotengine/godot/pull/124962))
 - `0002-minixml-fix-buffer-overrun-after-namespace-separator.patch` ([GH-124962](https://github.com/godotengine/godot/pull/124962))
 - `0003-minixml-fix-1-byte-out-of-bounds-read.patch` ([GH-124962](https://github.com/godotengine/godot/pull/124962))
+- `0004-win-nt5-winsock.patch` (Use compatible Winsock and IP Helper APIs on Windows 2000.)
+- `0005-win9x-winsock.patch` extends the compatible IPv4 paths to Windows 9x.
+- `0006-win9x-bind-before-multicast-options.patch` applies IPv4 multicast options after binding on Windows 9x.
+- `0007-win95-optional-ip-helper.patch` resolves optional IP Helper functions at runtime on Windows 9x, allowing Windows 95 to use Winsock's default interface.
+- `0008-ipproto-ipv6-guard.patch`: Avoid redeclaring the protocol number when the headers already define it.
 
 
 ## minizip
@@ -896,6 +929,8 @@ Collection of single-file libraries used in Godot components.
   * Version: 1.6.3 (ce167b04a5935846181f7f4fc31a961561b18a79, 2026)
   * License: Public Domain or Unlicense
   * Modifications: Added implementation through `r128.c`.
+  * Patches:
+    - `r128-0002-bitscan-architecture.patch`: Restrict Microsoft bit scans to supported architectures.
 - `smaz.{c,h}`
   * Upstream: https://github.com/antirez/smaz
   * Version: git (2f625846a775501fb69456567409a8b12f10ea25, 2012)
@@ -957,6 +992,7 @@ Patches:
 - `0002-fix-16-bit-node-indices.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
 - `0003-fix-maximum-allocation-size.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
 - `0004-add-header-guard.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
+- `0005-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## openxr
@@ -1081,6 +1117,7 @@ Patches:
 - `0005-ios-link.patch` ([GH-123903](https://github.com/godotengine/godot/pull/123903))
 - `0006-ios-iostream-no-prefpath.patch` ([GH-123899](https://github.com/godotengine/godot/pull/123899))
 - `0007-fix-linux-getenv-unsafe.patch` ([GH-124017](https://github.com/godotengine/godot/pull/124017))
+- `0008-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## smaa
@@ -1190,6 +1227,9 @@ Patches:
 
 - `0001-external-zlib.patch` ([GH-55115](https://github.com/godotengine/godot/pull/55115))
 - `0002-fix-multipart-header-stale-size.patch` ([GH-124638](https://github.com/godotengine/godot/pull/124638))
+- `0003-nt4-buffered-file-io.patch` uses buffered access when `_WIN32_WINNT` explicitly targets an API baseline older than Windows 2000.
+- `0004-win9x-file-io.patch` uses buffered file access and the platform's lossless UTF-8-to-ANSI stdio bridge on Windows 9x.
+- `0005-mingw-wide-fopen.patch` uses `_wfopen` with MinGW, since MSVCRT exports `_wfopen_s` only from Windows Vista.
 
 
 ## ufbx
@@ -1273,6 +1313,7 @@ Patches:
 - `0002-VMA-godot-vulkan.patch` ([GH-97510](https://github.com/godotengine/godot/pull/97510))
 - `0003-VMA-add-vmaCalculateLazilyAllocatedBytes.patch` ([GH-99257](https://github.com/godotengine/godot/pull/99257))
 - `0004-VMA-ignore-maxMemoryAllocationCount.patch` ([GH-125146](https://github.com/godotengine/godot/pull/125146))
+- `0005-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## wayland
@@ -1352,6 +1393,29 @@ The following files are extracted from thirdparty sources:
 - `mesa/wayland-drm.xml`: https://gitlab.freedesktop.org/mesa/mesa/-/blob/mesa-25.3.0/src/egl/wayland/wayland-drm/wayland-drm.xml
 
 
+## winpthreads
+
+- Upstream: https://github.com/mingw-w64/mingw-w64
+- Version: 14.0.0, `mingw-w64-libraries/winpthreads/src/`
+- License: MIT
+
+Files extracted from upstream source: `cond.c`, `cond.h`, and `misc.h`.
+`LICENSE` contains the source files' license notice.
+
+Only the condition-variable unit is compiled, for MinGW Windows 9x builds. It
+replaces the corresponding unit in the statically linked compiler runtime. The
+remaining Winpthreads implementation and public headers come from the toolchain.
+This is verified with the pinned WinLibs GCC 16.2.0 / MinGW-w64 14.0.0 MSVCRT/POSIX
+toolchain; qualify other runtime versions before deployment.
+
+Patches:
+
+- `0001-win9x-condition-lock.patch`: use a pthread mutex for the condition-variable
+  counter lock because Windows 9x does not implement `TryEnterCriticalSection`.
+  The other locks retain their native critical sections. Remove the unused
+  private `thread.h` include.
+
+
 ## wslay
 
 - Upstream: https://github.com/tatsuhiro-t/wslay
@@ -1369,6 +1433,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-msvc-build-fix.patch` ([GH-30263](https://github.com/godotengine/godot/pull/30263))
+- `0002-mingw-ssize-t.patch`: Keep MinGW's existing `ssize_t` definition with clang-cl.
 
 
 ## xatlas
@@ -1409,3 +1474,8 @@ Files extracted from upstream source:
 
 - `lib/{common/,compress/,decompress/,zstd.h,zstd_errors.h}`
 - `LICENSE`
+
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
+- `0002-xxhash-clang-intrinsics.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.

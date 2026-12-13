@@ -1,0 +1,57 @@
+diff --git a/thirdparty/manifold/src/collider.h b/thirdparty/manifold/src/collider.h
+--- a/thirdparty/manifold/src/collider.h
++++ b/thirdparty/manifold/src/collider.h
+@@ -19,7 +19,7 @@
+ #include "utils.h"
+ #include "vec.h"
+ 
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+ #include <intrin.h>
+ #endif
+ 
+@@ -37,7 +37,7 @@
+ // Fundamental constants
+ constexpr int kRoot = 1;
+ 
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+ 
+ #ifndef _WINDEF_
+ using DWORD = unsigned long;
+@@ -81,11 +81,12 @@
+   int PrefixLength(uint32_t a, uint32_t b) const {
+ // count-leading-zeros is used to find the number of identical highest-order
+ // bits
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+     // return __lzcnt(a ^ b);
+     return clz(a ^ b);
+ #else
+-    return __builtin_clz(a ^ b);
++    const uint32_t different = a ^ b;
++    return different ? __builtin_clz(different) : 32;
+ #endif
+   }
+ 
+diff --git a/thirdparty/manifold/src/hashtable.h b/thirdparty/manifold/src/hashtable.h
+--- a/thirdparty/manifold/src/hashtable.h
++++ b/thirdparty/manifold/src/hashtable.h
+@@ -16,7 +16,7 @@
+ 
+ #include <atomic>
+ 
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+ #include <intrin.h>
+ #endif
+ 
+@@ -28,7 +28,7 @@
+ inline constexpr uint64_t kOpen = std::numeric_limits<uint64_t>::max();
+ 
+ inline uint32_t ClzSizeT(size_t value) {
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && !defined(__clang__)
+ #if defined(_WIN64)
+   unsigned long index = 0;
+   if (_BitScanReverse64(&index, static_cast<uint64_t>(value))) {
