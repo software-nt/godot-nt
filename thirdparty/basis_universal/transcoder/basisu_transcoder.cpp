@@ -23,8 +23,8 @@
 
 #include <limits.h>
 
-#if defined(_MSC_VER)
-	#include <intrin.h> // For __popcnt intrinsic
+#if defined(_MSC_VER) && !defined(__clang__) && !defined(__GNUC__) && (defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64))
+	#include <intrin.h> // For `_BitScanForward` and `__popcnt` intrinsics.
 #endif
 
 #ifndef BASISD_IS_BIG_ENDIAN
@@ -22617,7 +22617,8 @@ namespace basist
 		{
 #if defined(__EMSCRIPTEN__) || defined(__clang__) || defined(__GNUC__)
 			return __builtin_popcount(x);
-#elif defined(_MSC_VER)
+#elif defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64) || (defined(_M_ARM64) && _MSC_VER >= 1941))
+			// arm64 __popcnt requires VS 2022 17.11 (_MSC_VER 1941).
 			return __popcnt(x);
 #else
 			int count = 0;

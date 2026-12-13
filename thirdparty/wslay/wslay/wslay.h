@@ -33,7 +33,7 @@ extern "C" {
 #include <stdlib.h>
 #include <sys/types.h>
 
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && !defined(__MINGW32__)
 #include <BaseTsd.h>
 typedef SSIZE_T ssize_t;
 #endif

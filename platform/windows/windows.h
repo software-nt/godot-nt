@@ -38,7 +38,7 @@
 #define NOMINMAX
 #endif
 
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && !defined(__clang__)
 // HACK: MSVC lacks an `include_next` equivalent, so we'll instead utilize the relative path of
 //  the system include by going up one directory and immediately returning.
 #include <../um/windows.h>

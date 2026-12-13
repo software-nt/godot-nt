@@ -18,7 +18,7 @@ List<String> EditorExportPlatformWindowsNT5::get_binary_extensions(const Ref<Edi
 
 void EditorExportPlatformWindowsNT5::get_export_options(List<ExportOption> *r_options) const {
 	EditorExportPlatformPC::get_export_options(r_options);
-	r_options->push_back(ExportOption(PropertyInfo(Variant::STRING, "binary_format/architecture", PROPERTY_HINT_ENUM, "x86_32,x86_64"), "x86_32"));
+	r_options->push_back(ExportOption(PropertyInfo(Variant::STRING, "binary_format/architecture", PROPERTY_HINT_ENUM, "x86_32,x86_64,ia64"), "x86_32"));
 	_get_resource_export_options(r_options);
 }
 

@@ -73,8 +73,14 @@ This table describes which rendering APIs are available with the given target pl
 
 | Platform   | Arch   | Operating System      | Forward+ | Mobile | Compat. | D3D9 | GL1 | D3D7 | D3D3 |
 | ---------- | ------ | --------------------- | -------- | ------ | ------- | ---- | --- | ---- | ---- |
+| `win_9x`   | x86_32 | Windows 95/98/ME+     | ❌       | ❌     | ❌      | ⚠️   | ✅  | ✅   | ✅   |
+| `win_nt4`  | x86_32 | Windows NT 4+         | ❌       | ❌     | ❌      | ❌   | ✅  | ❌   | ✅   |
+| `win_nt4`  | ppc32  | Windows NT 4 only     | ❌       | ❌     | ❌      | ❌   | ✅  | ❌   | ✅   |
+| `win_nt4`  | mips   | Windows NT 4 only     | ❌       | ❌     | ❌      | ❌   | ✅  | ❌   | ✅   |
+| `win_nt4`  | alpha  | Windows NT 4 only     | ❌       | ❌     | ❌      | ❌   | ✅  | ❌   | ✅   |
 | `win_nt5`  | x86_32 | Windows 2000/XP+      | ❌       | ❌     | ✅      | ✅   | ✅  | ✅   | ✅   |
 | `win_nt5`  | x86_64 | Windows XP x64+       | ❌       | ❌     | ✅      | ✅   | ✅  | ❌   | ❌   |
+| `win_nt5`  | ia64   | Windows XP/Server     | ❌       | ❌     | ✅      | ✅   | ✅  | ❌   | ❌   |
 | `win_nt6`  | x86_32 | Windows 7/8/8.1+      | ❌       | ❌     | ✅      | ✅   | ✅  | ✅   | ✅   |
 | `win_nt6`  | x86_64 | Windows 7/8/8.1+      | ❌       | ❌     | ✅      | ✅   | ✅  | ❌   | ❌   |
 | `win_nt6`  | arm32  | Windows RT 8/8.1/10   | ❌       | ❌     | ❌      | ✅   | ❌  | ❌   | ❌   |

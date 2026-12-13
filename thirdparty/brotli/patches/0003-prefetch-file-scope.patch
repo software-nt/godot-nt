@@ -1,0 +1,19 @@
+diff --git a/thirdparty/brotli/common/platform.h b/thirdparty/brotli/common/platform.h
+--- a/thirdparty/brotli/common/platform.h
++++ b/thirdparty/brotli/common/platform.h
+@@ -611,6 +611,7 @@
+ #if BROTLI_ENABLE_DUMP
+   BROTLI_UNUSED(&BrotliDump);
+ #endif
++}
+ 
+ #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_I86)) && \
+     !defined(_M_ARM64EC)
+@@ -650,7 +651,6 @@
+ #elif defined(BROTLI_TZCNT64)
+ #define BROTLI_MAX_SIMD_QUALITY 6
+ #endif
+-}
+ 
+ #if BROTLI_GNUC_HAS_BUILTIN(__builtin_trap, 3, 0, 0)
+ #define BROTLI_CRASH() (void)__builtin_trap()

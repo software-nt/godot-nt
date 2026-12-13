@@ -17,7 +17,20 @@ compatibility_platform_aliases = {
 }
 
 # CPU architecture options.
-architectures = ["x86_32", "x86_64", "arm32", "arm64", "rv64", "ppc64", "wasm32", "loongarch64"]
+architectures = [
+    "x86_32",
+    "x86_64",
+    "arm32",
+    "arm64",
+    "rv64",
+    "ppc32",
+    "ppc64",
+    "mips",
+    "alpha",
+    "ia64",
+    "wasm32",
+    "loongarch64",
+]
 architecture_aliases = {
     "x86": "x86_32",
     "x64": "x86_64",
@@ -29,7 +42,11 @@ architecture_aliases = {
     "rv": "rv64",
     "riscv": "rv64",
     "riscv64": "rv64",
+    "ppc": "ppc32",
+    "powerpc": "ppc32",
+    "powerpcle": "ppc32",
     "ppc64le": "ppc64",
+    "mipsel": "mips",
     "loong64": "loongarch64",
 }
 

@@ -1,0 +1,24 @@
+diff --git a/thirdparty/etcpak/DecodeRGB.cpp b/thirdparty/etcpak/DecodeRGB.cpp
+--- a/thirdparty/etcpak/DecodeRGB.cpp
++++ b/thirdparty/etcpak/DecodeRGB.cpp
+@@ -8,7 +8,7 @@
+ #  include <arm_neon.h>
+ #endif
+ 
+-#if defined __SSE4_1__ || defined __AVX2__ || defined _MSC_VER
++#if defined __SSE4_1__ || defined __AVX2__ || (defined _MSC_VER && !defined __clang__)
+ #  ifdef _MSC_VER
+ #    include <intrin.h>
+ #    include <Windows.h>
+diff --git a/thirdparty/etcpak/ProcessRGB.cpp b/thirdparty/etcpak/ProcessRGB.cpp
+--- a/thirdparty/etcpak/ProcessRGB.cpp
++++ b/thirdparty/etcpak/ProcessRGB.cpp
+@@ -12,7 +12,7 @@
+ #include "ProcessRGB.hpp"
+ #include "Tables.hpp"
+ #include "Vector.hpp"
+-#if defined __SSE4_1__ || defined __AVX2__ || defined _MSC_VER
++#if defined __SSE4_1__ || defined __AVX2__ || (defined _MSC_VER && !defined __clang__)
+ #  ifdef _MSC_VER
+ #    include <intrin.h>
+ #    include <Windows.h>

@@ -34,7 +34,7 @@
 #include "core/math/math_funcs.h"
 #include "core/typedefs.h"
 
-#ifdef _MSC_VER
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_ARM64))
 #include <intrin.h> // Needed for `__umulh` below.
 #endif
 

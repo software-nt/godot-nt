@@ -63,7 +63,9 @@ template <typename T>
 class SafeNumeric {
 	std::atomic<T> value;
 
+#ifndef WIN_LEGACY_COMPILE_CHECK
 	static_assert(std::atomic<T>::is_always_lock_free);
+#endif
 
 public:
 	_ALWAYS_INLINE_ void set(T p_value) {

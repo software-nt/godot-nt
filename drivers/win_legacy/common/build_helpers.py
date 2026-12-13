@@ -189,6 +189,17 @@ def validate_toolchain(env, arch):
         fail(
             f"{env['platform']} does not support architecture {arch}. Use x86_32 for 9x/NT4, x86_32/x86_64 for NT5, or x86_32/x86_64/arm32/arm64 for NT6."
         )
+
+    from drivers.win_legacy.common import msvc_llvm
+
+    if env.get("nt_compile_check", False) and arch not in msvc_llvm.TARGETS:
+        fail("nt_compile_check is only available for experimental Microsoft-ABI LLVM architectures.")
+    if arch in msvc_llvm.TARGETS:
+        if env.get("use_mingw", True) or not env.get("use_llvm", False):
+            fail(
+                f"{arch} requires Microsoft-ABI LLVM: use use_mingw=no use_llvm=yes and MSVC_LLVM_{arch.upper()}_PREFIX."
+            )
+        return
     if env.get("arch") and env["arch"] != arch:
         fail(
             f"Requested arch={env['arch']} conflicts with the resolved {arch} target. Use matching arch/bits options for an x86 target; other architectures require a platform port."
@@ -210,7 +221,11 @@ def validate_toolchain(env, arch):
 def get_tools(env):
     from SCons.Tool.MSCommon import msvc_exists
 
+    from drivers.win_legacy.common import msvc_llvm
+
     validate_toolchain(env, env["arch"])
+    if env["arch"] in msvc_llvm.TARGETS:
+        return [msvc_llvm.generate]
     if env["use_mingw"] or not msvc_exists():
         # Resolve before loading SCons's MinGW tool, so its discovery sees the same PATH.
         configure_mingw_tools(env, env["arch"])

@@ -10,6 +10,8 @@ Use an i686 MSVCRT/POSIX MinGW toolchain. The build uses x87 rather than SSE/SSE
 scons platform=win_nt4 arch=x86_32 target=template_release use_mingw=yes mingw_prefix=C:/toolchains/mingw32 optimize=size
 ```
 
+Experimental `ppc32`, `mips`, and `alpha` build targets are described in [EXOTIC_TARGETS.md](../../../research/exotic/EXOTIC_TARGETS.md). These ports do not yet produce a working engine executable.
+
 D3D3 Software and OpenGL1 are enabled by default. Select Fixed Function with the `d3d3_software` or `opengl1` driver. For a dedicated headless template, disable both with `d3d3_software=no opengl1=no`. D3D7, D3D9, Compatibility and Jolt are unavailable.
 
 The runtime supports a native window, keyboard and captured mouse input, borderless fullscreen, Unicode clipboard text, native message/input prompts, WinMM audio playback/capture, filesystem/process services, networking/TLS, and GodotPhysics2D/3D.

@@ -1,0 +1,10 @@
+diff --git a/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp b/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp
+--- a/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp
++++ b/thirdparty/basis_universal/transcoder/basisu_transcoder.cpp
+@@ -25,4 +25,4 @@
+ 
+-#if defined(_MSC_VER)
+-	#include <intrin.h> // For __popcnt intrinsic
++#if defined(_MSC_VER) && !defined(__clang__) && !defined(__GNUC__) && (defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64))
++	#include <intrin.h> // For `_BitScanForward` and `__popcnt` intrinsics.
+ #endif

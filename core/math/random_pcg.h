@@ -36,9 +36,9 @@
 
 #include <cmath> // ldexp
 
-#if defined(__GNUC__)
+#if defined(__GNUC__) || defined(__clang__)
 #define CLZ32(m_x) __builtin_clz(m_x)
-#elif defined(_MSC_VER)
+#elif defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64) || defined(_M_ARM) || defined(_M_ARM64) || defined(_M_IA64))
 #include <intrin.h>
 static int __bsr_clz32(uint32_t p_x) {
 	unsigned long index;

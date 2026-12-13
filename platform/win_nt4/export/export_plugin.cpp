@@ -18,21 +18,12 @@ List<String> EditorExportPlatformWindowsNT4::get_binary_extensions(const Ref<Edi
 
 void EditorExportPlatformWindowsNT4::get_export_options(List<ExportOption> *r_options) const {
 	EditorExportPlatformPC::get_export_options(r_options);
-	r_options->push_back(ExportOption(PropertyInfo(Variant::STRING, "binary_format/architecture", PROPERTY_HINT_ENUM, "x86_32"), "x86_32"));
+	r_options->push_back(ExportOption(PropertyInfo(Variant::STRING, "binary_format/architecture", PROPERTY_HINT_ENUM, "x86_32,ppc32,mips,alpha"), "x86_32"));
 	_get_resource_export_options(r_options);
 }
 
 bool EditorExportPlatformWindowsNT4::get_export_option_visibility(const EditorExportPreset *p_preset, const String &p_option) const {
 	return _get_resource_export_option_visibility(p_preset, p_option);
-}
-
-bool EditorExportPlatformWindowsNT4::has_valid_export_configuration(const Ref<EditorExportPreset> &p_preset, String &r_error, bool &r_missing_templates, bool p_debug) const {
-	const bool valid = EditorExportPlatformPC::has_valid_export_configuration(p_preset, r_error, r_missing_templates, p_debug);
-	if (String(p_preset->get("binary_format/architecture")) != "x86_32") {
-		r_error += TTR("Windows NT 4 requires an x86_32 export template.") + "\n";
-		return false;
-	}
-	return valid;
 }
 
 void EditorExportPlatformWindowsNT4::get_platform_features(List<String> *r_features) const {
@@ -50,10 +41,6 @@ Error EditorExportPlatformWindowsNT4::modify_template(const Ref<EditorExportPres
 }
 
 Error EditorExportPlatformWindowsNT4::export_project(const Ref<EditorExportPreset> &p_preset, bool p_debug, const String &p_path, BitField<EditorExportPlatform::DebugFlags> p_flags, bool p_notify) {
-	if (String(p_preset->get("binary_format/architecture")) != "x86_32") {
-		add_message(EXPORT_MESSAGE_ERROR, TTR("Architecture"), TTR("Windows NT 4 requires an x86_32 export template."));
-		return ERR_INVALID_PARAMETER;
-	}
 	return EditorExportPlatformWindowsLegacy::export_project(p_preset, p_debug, p_path, p_flags, p_notify);
 }
 

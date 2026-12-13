@@ -1,0 +1,131 @@
+diff --git a/thirdparty/zstd/common/bits.h b/thirdparty/zstd/common/bits.h
+--- a/thirdparty/zstd/common/bits.h
++++ b/thirdparty/zstd/common/bits.h
+@@ -28,7 +28,7 @@
+ MEM_STATIC unsigned ZSTD_countTrailingZeros32(U32 val)
+ {
+     assert(val != 0);
+-#if defined(_MSC_VER)
++#if defined(_MSC_VER) && !defined(__clang__)
+ #  if STATIC_BMI2
+     return (unsigned)_tzcnt_u32(val);
+ #  else
+@@ -40,7 +40,7 @@
+         __assume(0); /* Should not reach this code path */
+     }
+ #  endif
+-#elif defined(__GNUC__) && (__GNUC__ >= 4)
++#elif defined(__clang__) || (defined(__GNUC__) && (__GNUC__ >= 4))
+     return (unsigned)__builtin_ctz(val);
+ #elif defined(__ICCARM__)
+     return (unsigned)__builtin_ctz(val);
+@@ -69,7 +69,7 @@
+ MEM_STATIC unsigned ZSTD_countLeadingZeros32(U32 val)
+ {
+     assert(val != 0);
+-#if defined(_MSC_VER)
++#if defined(_MSC_VER) && !defined(__clang__)
+ #  if STATIC_BMI2
+     return (unsigned)_lzcnt_u32(val);
+ #  else
+@@ -81,7 +81,7 @@
+         __assume(0); /* Should not reach this code path */
+     }
+ #  endif
+-#elif defined(__GNUC__) && (__GNUC__ >= 4)
++#elif defined(__clang__) || (defined(__GNUC__) && (__GNUC__ >= 4))
+     return (unsigned)__builtin_clz(val);
+ #elif defined(__ICCARM__)
+     return (unsigned)__builtin_clz(val);
+@@ -93,7 +93,7 @@
+ MEM_STATIC unsigned ZSTD_countTrailingZeros64(U64 val)
+ {
+     assert(val != 0);
+-#if defined(_MSC_VER) && defined(_WIN64)
++#if defined(_MSC_VER) && !defined(__clang__) && defined(_WIN64)
+ #  if STATIC_BMI2
+     return (unsigned)_tzcnt_u64(val);
+ #  else
+@@ -105,7 +105,7 @@
+         __assume(0); /* Should not reach this code path */
+     }
+ #  endif
+-#elif defined(__GNUC__) && (__GNUC__ >= 4) && defined(__LP64__)
++#elif defined(__clang__) || (defined(__GNUC__) && (__GNUC__ >= 4) && defined(__LP64__))
+     return (unsigned)__builtin_ctzll(val);
+ #elif defined(__ICCARM__)
+     return (unsigned)__builtin_ctzll(val);
+@@ -125,7 +125,7 @@
+ MEM_STATIC unsigned ZSTD_countLeadingZeros64(U64 val)
+ {
+     assert(val != 0);
+-#if defined(_MSC_VER) && defined(_WIN64)
++#if defined(_MSC_VER) && !defined(__clang__) && defined(_WIN64)
+ #  if STATIC_BMI2
+     return (unsigned)_lzcnt_u64(val);
+ #  else
+@@ -137,7 +137,7 @@
+         __assume(0); /* Should not reach this code path */
+     }
+ #  endif
+-#elif defined(__GNUC__) && (__GNUC__ >= 4)
++#elif defined(__clang__) || (defined(__GNUC__) && (__GNUC__ >= 4))
+     return (unsigned)(__builtin_clzll(val));
+ #elif defined(__ICCARM__)
+     return (unsigned)(__builtin_clzll(val));
+diff --git a/thirdparty/zstd/common/compiler.h b/thirdparty/zstd/common/compiler.h
+--- a/thirdparty/zstd/common/compiler.h
++++ b/thirdparty/zstd/common/compiler.h
+@@ -199,7 +199,9 @@
+ 
+ /* disable warnings */
+ #ifdef _MSC_VER    /* Visual Studio */
+-#  include <intrin.h>                    /* For Visual 2005 */
++#  if !defined(__clang__)
++#    include <intrin.h>                  /* For Visual 2005 */
++#  endif
+ #  pragma warning(disable : 4100)        /* disable: C4100: unreferenced formal parameter */
+ #  pragma warning(disable : 4127)        /* disable: C4127: conditional expression is constant */
+ #  pragma warning(disable : 4204)        /* disable: C4204: non-constant aggregate initializer */
+diff --git a/thirdparty/zstd/common/cpu.h b/thirdparty/zstd/common/cpu.h
+--- a/thirdparty/zstd/common/cpu.h
++++ b/thirdparty/zstd/common/cpu.h
+@@ -18,7 +18,7 @@
+ 
+ #include "mem.h"
+ 
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+ #include <intrin.h>
+ #endif
+ 
+diff --git a/thirdparty/zstd/common/mem.h b/thirdparty/zstd/common/mem.h
+--- a/thirdparty/zstd/common/mem.h
++++ b/thirdparty/zstd/common/mem.h
+@@ -23,7 +23,7 @@
+ /*-****************************************
+ *  Compiler specifics
+ ******************************************/
+-#if defined(_MSC_VER)   /* Visual Studio */
++#if defined(_MSC_VER) && !defined(__clang__)   /* Visual Studio */
+ #   include <stdlib.h>  /* _byteswap_ulong */
+ #   include <intrin.h>  /* _byteswap_* */
+ #elif defined(__ICCARM__)
+@@ -240,7 +240,7 @@
+ 
+ MEM_STATIC U32 MEM_swap32(U32 in)
+ {
+-#if defined(_MSC_VER)     /* Visual Studio */
++#if defined(_MSC_VER) && !defined(__clang__)     /* Visual Studio */
+     return _byteswap_ulong(in);
+ #elif (defined (__GNUC__) && (__GNUC__ * 100 + __GNUC_MINOR__ >= 403)) \
+   || (defined(__clang__) && __has_builtin(__builtin_bswap32))
+@@ -266,7 +266,7 @@
+ 
+ MEM_STATIC U64 MEM_swap64(U64 in)
+ {
+-#if defined(_MSC_VER)     /* Visual Studio */
++#if defined(_MSC_VER) && !defined(__clang__)     /* Visual Studio */
+     return _byteswap_uint64(in);
+ #elif (defined (__GNUC__) && (__GNUC__ * 100 + __GNUC_MINOR__ >= 403)) \
+   || (defined(__clang__) && __has_builtin(__builtin_bswap64))

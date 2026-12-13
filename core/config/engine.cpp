@@ -266,6 +266,14 @@ String Engine::get_architecture_name() const {
 	return "rv64";
 #elif defined(__powerpc64__)
 	return "ppc64";
+#elif defined(__powerpc__) || defined(_M_PPC)
+	return "ppc32";
+#elif defined(__mips__) || defined(_M_MRX000)
+	return "mips";
+#elif defined(__alpha__) || defined(_M_ALPHA)
+	return "alpha";
+#elif defined(__ia64__) || defined(_M_IA64)
+	return "ia64";
 #elif defined(__loongarch64)
 	return "loongarch64";
 #elif defined(__wasm64__)

@@ -15,7 +15,6 @@ public:
 	virtual List<String> get_binary_extensions(const Ref<EditorExportPreset> &p_preset) const override;
 	virtual void get_export_options(List<ExportOption> *r_options) const override;
 	bool get_export_option_visibility(const EditorExportPreset *p_preset, const String &p_option) const override;
-	bool has_valid_export_configuration(const Ref<EditorExportPreset> &p_preset, String &r_error, bool &r_missing_templates, bool p_debug = false) const override;
 	void get_platform_features(List<String> *r_features) const override;
 
 	virtual String get_template_file_name(const String &p_target, const String &p_arch) const override;

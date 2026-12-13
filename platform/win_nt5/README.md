@@ -14,6 +14,8 @@ scons platform=win_nt5 arch=x86_32 target=template_release use_mingw=yes mingw_p
 
 Use `target=editor` for an editor, `target=template_debug` for a debug template, or `arch=x86_64` for an XP x64 baseline. Select the matching custom templates in the **Windows 2000/XP/Vista** export preset. Windowed builds include a `.console.exe` companion for console input and logs.
 
+The experimental `arch=ia64` build target is described in [EXOTIC_TARGETS.md](../../../research/exotic/EXOTIC_TARGETS.md). It does not yet produce a working engine executable.
+
 For a dedicated headless template, disable graphics with `opengl3=no d3d7=no d3d9=no opengl1=no d3d3_software=no`.
 
 ## Rendering and optional features

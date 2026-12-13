@@ -4,7 +4,17 @@ fail = legacy_build.fail
 
 
 def can_build(arches):
-    return legacy_build.can_build_mingw(arches)
+    from drivers.win_legacy.common import msvc_llvm
+
+    return legacy_build.can_build_mingw([
+        arch for arch in arches if arch not in msvc_llvm.TARGETS
+    ]) or msvc_llvm.can_build(arches)
+
+
+def get_msvc_llvm_opts():
+    from drivers.win_legacy.common import msvc_llvm
+
+    return msvc_llvm.get_opts()
 
 
 def get_flags(arch, opengl3=False):
@@ -114,13 +124,17 @@ def configure(env, minimum):
     if env["d3d7"] or env.get("d3d3_software", False):
         system_libs.append("dxguid")
     env.msvc = "mingw" not in env["TOOLS"]
-    if minimum < 0x0500 and env.msvc:
+    if env.msvc and minimum < 0x0600:
+        # Both native MSVC and clang-cl otherwise require Vista's inet_pton.
+        env.Append(CPPDEFINES=["MBEDTLS_TEST_SW_INET_PTON"])
+    if env.get("win_legacy_msvc_llvm"):
+        from drivers.win_legacy.common import msvc_llvm
+
+        msvc_llvm.configure(env, minimum, system_libs)
+    elif minimum < 0x0500 and env.msvc:
         fail("win_nt4 currently requires an x86_32 MSVCRT/POSIX MinGW toolchain. Use use_mingw=yes.")
-    if env.msvc:
+    elif env.msvc:
         env.Append(CPPDEFINES=["TYPED_METHOD_BIND"])
-        if minimum < 0x0600:
-            # Mbed TLS's MSVC path otherwise requires Vista's inet_pton.
-            env.Append(CPPDEFINES=["MBEDTLS_TEST_SW_INET_PTON"])
         env.Append(CCFLAGS=["/MT" if env["use_static_cpp"] else "/MD", "/utf-8", "/bigobj", "/fp:strict"])
         subsystem = "WINDOWS" if env["win_legacy_windowed"] else "CONSOLE"
         env.Append(LINKFLAGS=[f"/SUBSYSTEM:{subsystem}", "/STACK:8388608", "/INCREMENTAL:NO"])

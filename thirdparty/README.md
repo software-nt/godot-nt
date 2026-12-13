@@ -95,7 +95,9 @@ Patches:
 - `0005-unused-typedef.patch` ([GH-111445](https://github.com/godotengine/godot/pull/111445))
 - `0006-explicit-includes.patch` ([GH-111767](https://github.com/godotengine/godot/pull/111767))
 - `0007-unused-value.patch` ([GH-125561](https://github.com/godotengine/godot/pull/125561))
-- `0008-legacy-windows-fopen.patch`: Use the existing buffered file-open path on older Windows CRTs without `fopen_s`.
+- `0008-legacy-windows-fopen.patch`: Fix `fopen_s` when compiling for old versions of Windows and MSVC ([upstream PR #498](https://github.com/BinomialLLC/basis_universal/pull/498)).
+- `0009-intrinsics-portability.patch`: Fix `__popcnt` call when compiling for old Windows for Arm MSVC ([upstream PR #499](https://github.com/BinomialLLC/basis_universal/pull/499)).
+- `0010-intrinsics-include.patch`: Improve `determine_bc7_mode` with Clang and non-x86/arm architectures ([upstream PR #500](https://github.com/BinomialLLC/basis_universal/pull/500)).
 
 
 ## brotli
@@ -109,6 +111,12 @@ Files extracted from upstream source:
 - `common/`, `dec/` and `include/` folders from `c/`,
   minus the `dictionary.bin*` files
 - `LICENSE`
+
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
+- `0002-clang-stdint.patch`: Use Clang's standard integer types when targeting an old Microsoft ABI.
+- `0003-prefetch-file-scope.patch`: Keep prefetch intrinsic declarations at file scope.
 
 
 ## certs
@@ -240,6 +248,7 @@ Patches:
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
 relevant files from the latest Embree release and apply patches automatically.
+- `0008-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## enet
@@ -283,6 +292,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-remove-bc7enc.patch` ([GH-101362](https://github.com/godotengine/godot/pull/101362))
+- `0002-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## fonts
@@ -491,6 +501,11 @@ Files extracted from upstream source:
   - All the `.cc`, `.h`, `.hh` files
   - Except `main.cc`, `harfbuzz*.cc`, `harfrust.cc`, `failing-alloc.c`, `test*.cc`, `hb-gpu*.*`, `hb-wasm*.*`, `hb-harfrust.cc`, `wasm/*`, `ms-use/*`, `rust/*`
 
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
+- `0002-clang-stdint.patch`: Use Clang's standard integer types even when targeting an old Microsoft ABI.
+
 
 ## icu4c
 
@@ -543,6 +558,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-backport-upstream-commit-63f2f57.patch` ([GH-121974](https://github.com/godotengine/godot/pull/121974))
+- `0002-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## libbacktrace
@@ -613,6 +629,7 @@ Patches:
 - `0003-basisu-1.60.patch` ([GH-103968](https://github.com/godotengine/godot/pull/103968))
 - `0004-win-nt5-wide-fopen.patch` uses the Windows 2000 CRT's Unicode file-opening API.
 - `0005-win9x-file-io.patch` uses the platform's lossless UTF-8-to-ANSI stdio bridge on Windows 9x.
+- `0006-texture2-stdint.patch`: Include the standard integer types used directly by the texture writer.
 
 
 ## libogg
@@ -706,6 +723,7 @@ File extracted from upstream source:
 Patches:
 
 - `0001-missing-include.patch` ([GH-120018](https://github.com/godotengine/godot/pull/120018))
+- `0002-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## mbedtls
@@ -744,6 +762,10 @@ Files extracted from upstream repository:
 
 - All files in `src/`
 - `LICENSE.md`
+
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## metal-cpp
@@ -912,6 +934,7 @@ Collection of single-file libraries used in Godot components.
   * Modifications: Added implementation through `r128.c`.
   * Patches:
     - `r128-0001-uint32-overflow.patch` ([GH-125958](https://github.com/godotengine/godot/pull/125958))
+    - `r128-0002-bitscan-architecture.patch`: Restrict Microsoft bit scans to supported architectures.
 - `smaz.{c,h}`
   * Upstream: https://github.com/antirez/smaz
   * Version: git (2f625846a775501fb69456567409a8b12f10ea25, 2012)
@@ -973,6 +996,7 @@ Patches:
 - `0002-fix-16-bit-node-indices.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
 - `0003-fix-maximum-allocation-size.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
 - `0004-add-header-guard.patch` ([GH-121392](https://github.com/godotengine/godot/pull/121392))
+- `0005-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## openxr
@@ -1097,6 +1121,7 @@ Patches:
 - `0005-ios-link.patch` ([GH-123903](https://github.com/godotengine/godot/pull/123903))
 - `0006-ios-iostream-no-prefpath.patch` ([GH-123899](https://github.com/godotengine/godot/pull/123899))
 - `0007-fix-linux-getenv-unsafe.patch` ([GH-124017](https://github.com/godotengine/godot/pull/124017))
+- `0008-intrinsics-portability.patch`: Preserve native MSVC and x86/Arm Clang intrinsic includes while guarding unsupported MinGW CPU paths. Rejected upstream, must remain a Godot NT patch. See https://github.com/software-nt/SDL/tree/fix-windows-arch-clang
 
 
 ## smaa
@@ -1292,6 +1317,7 @@ Patches:
 - `0002-VMA-godot-vulkan.patch` ([GH-97510](https://github.com/godotengine/godot/pull/97510))
 - `0003-VMA-add-vmaCalculateLazilyAllocatedBytes.patch` ([GH-99257](https://github.com/godotengine/godot/pull/99257))
 - `0004-VMA-ignore-maxMemoryAllocationCount.patch` ([GH-125146](https://github.com/godotengine/godot/pull/125146))
+- `0005-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
 
 
 ## wayland
@@ -1411,6 +1437,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-msvc-build-fix.patch` ([GH-30263](https://github.com/godotengine/godot/pull/30263))
+- `0002-mingw-ssize-t.patch`: Keep MinGW's existing `ssize_t` definition with clang-cl.
 
 
 ## xatlas
@@ -1460,3 +1487,8 @@ Files extracted from upstream source:
 
 - `lib/{common/,compress/,decompress/,zstd.h,zstd_errors.h}`
 - `LICENSE`
+
+Patches:
+
+- `0001-intrinsics-portability.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.
+- `0002-xxhash-clang-intrinsics.patch`: Use portable Clang builtins and restrict Microsoft intrinsics to their supported code paths.

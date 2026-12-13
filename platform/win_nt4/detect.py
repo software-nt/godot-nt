@@ -19,7 +19,7 @@ def get_name():
 
 
 def get_supported_arches():
-    return ["x86_32"]
+    return ["x86_32", "ppc32", "mips", "alpha"]
 
 
 def can_build():
@@ -33,17 +33,19 @@ def get_opts():
         ("target_win_version", "Minimum Windows NT version (auto = 0x0400 aka Windows NT 4)", "auto"),
         BoolVariable(
             "use_mingw",
-            "Use MinGW GCC instead of MSVC. Required to make the build actually portable to old Windows.",
-            True,
+            "Use MinGW GCC instead of Microsoft-ABI LLVM (required for x86_32)",
+            '${arch == "x86_32"}',
         ),
         ("mingw_prefix", "MinGW-w64 toolchain root (overrides environment discovery)", ""),
-        BoolVariable("use_llvm", "Use LLVM-MinGW (not supported by this platform)", False),
+        BoolVariable("use_llvm", "Use Microsoft-ABI LLVM for experimental RISC targets", '${arch != "x86_32"}'),
         BoolVariable("use_static_cpp", "Link the compiler runtime statically", True),
-        BoolVariable("d3d3_software", "Build the Fixed Function Direct3D 3 software backend", True),
+        BoolVariable(
+            "d3d3_software", "Build the Fixed Function Direct3D 3 software backend (x86_32 only)", '${arch == "x86_32"}'
+        ),
         BoolVariable("opengl1", "Build the Fixed Function OpenGL 1.1 backend", True),
         BoolVariable("d3d7", "Unavailable on Windows NT 4", False),
         BoolVariable("d3d9", "Unavailable on Windows NT 4", False),
-    ]
+    ] + nt_build.get_msvc_llvm_opts()
 
 
 def get_flags():
@@ -60,6 +62,8 @@ def configure(env):
         nt_build.fail("win_nt4 supports Fixed Function or headless rendering.")
     if env["opengl3"] or env["d3d7"] or env["d3d9"]:
         nt_build.fail("win_nt4 supports OpenGL1, D3D3 Software or headless: use opengl3=no d3d7=no d3d9=no.")
+    if env["d3d3_software"] and env["arch"] != "x86_32":
+        nt_build.fail("Direct3D 3 Software requires arch=x86_32. Use d3d3_software=no for RISC targets.")
     if env.get("module_jolt_physics_enabled", False):
         nt_build.fail("Jolt requires SSE2, which the stock NT4 target cannot use. Select GodotPhysics3D instead.")
 

@@ -1,0 +1,12 @@
+diff --git a/thirdparty/jolt_physics/Jolt/Core/TickCounter.h b/thirdparty/jolt_physics/Jolt/Core/TickCounter.h
+--- a/thirdparty/jolt_physics/Jolt/Core/TickCounter.h
++++ b/thirdparty/jolt_physics/Jolt/Core/TickCounter.h
+@@ -5,7 +5,7 @@
+ #pragma once
+ 
+ // Include for __rdtsc
+-#if defined(JPH_PLATFORM_WINDOWS)
++#if defined(JPH_PLATFORM_WINDOWS) && defined(JPH_CPU_X86)
+ 	#include <intrin.h>
+ #elif defined(JPH_CPU_X86) && defined(JPH_COMPILER_GCC)
+ 	#include <x86intrin.h>
