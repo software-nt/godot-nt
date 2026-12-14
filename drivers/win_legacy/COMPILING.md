@@ -156,6 +156,11 @@ The above gives you MinGW GCC capable of targeting old Windows. However, you als
     - Do not use for x86_32 and x86_64. The MinGW LLVM MSVCRT toolchain targets Windows 7 or newer, and therefore won't work for compiling builds meant to run on older Windows. Also, "UCRT" is only for Windows 10 or newer. Use the GCC toolchains tailored for old Windows in order to compile for them.
   - This is a reputable repo: `mstorsjo` is LLVM's "MinGW support maintainer".
 
+- Visit https://github.com/sjljeh/llvm-project/releases
+  - Look at the latest release.
+  - Download the only compiled file: `{YYYYMMDD}.tar.xz`
+  - This is only needed for the experimental niche legacy architecture targets, such as ppc32 and ia64.
+
 Create a folder to store your manually downloaded toolchains, without spaces, such as `~/Toolchains/`.
 
 **IMPORTANT:** The installation path **MUST NOT** have spaces in it. Several of these will fail if there are spaces. If you have spaces in your path, move the toolchains to a path without spaces.
