@@ -18,3 +18,5 @@ env.CommandNoCache(
 )
 
 env.add_source_files(env.editor_sources, "*.cpp")
+
+SConscript("windows_nt/SCsub")

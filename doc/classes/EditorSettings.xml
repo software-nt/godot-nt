@@ -1077,6 +1077,9 @@
 			List of alternative characters to use, if supported by the currently configured code font. Not all fonts include support for custom variations. The string should follow the OpenType specification.
 			[b]Note:[/b] The default editor code font ([url=https://www.jetbrains.com/lp/mono/]JetBrains Mono[/url]) has alternate characters in its font file, but there is no documented list yet.
 		</member>
+		<member name="interface/editor/fonts/code_font_preset" type="String" setter="" getter="">
+			The built-in monospace font preset. [code]Default[/code] uses Godot's normal code font; [code]Fixedsys Excelsior[/code] uses a classic Windows-style font. An explicitly configured [member interface/editor/fonts/code_font] takes precedence. The preset respects [member interface/editor/fonts/code_font_size] and is independent of the editor theme style.
+		</member>
 		<member name="interface/editor/fonts/code_font_size" type="int" setter="" getter="">
 			The size of the font in the script editor. This setting does not impact the font size of the Output panel (see [member run/output/font_size]).
 		</member>
@@ -1291,7 +1294,7 @@
 			The editor theme spacing preset to use. See also [member interface/theme/base_spacing] and [member interface/theme/additional_spacing].
 		</member>
 		<member name="interface/theme/style" type="String" setter="" getter="">
-			The editor theme style to use.
+			The editor theme style to use. [code]Windows NT[/code] uses the built-in classic Windows artwork and font, with the configured editor font size and display scale.
 		</member>
 		<member name="interface/theme/use_monospace_font_for_editor_symbols" type="bool" setter="" getter="">
 			If [code]true[/code], use the monospace font for some labels in the editor that display code symbols, such as signals, properties, and methods.

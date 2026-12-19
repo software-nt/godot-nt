@@ -400,7 +400,16 @@ void editor_register_fonts(const Ref<Theme> &p_theme) {
 		mono_fc->set_base_font(custom_font);
 	} else {
 		EditorSettings::get_singleton()->set_manually("interface/editor/fonts/code_font", "");
-		mono_fc->set_base_font(default_font_mono);
+		// An explicit custom font above takes precedence over the built-in preset.
+		if (String(EDITOR_GET("interface/editor/fonts/code_font_preset")) == "Fixedsys Excelsior") {
+			Ref<FontFile> fixedsys = load_internal_font(_font_fixedsys_excelsior, _font_fixedsys_excelsior_size, font_mono_hinting, font_antialiasing, true, TextServer::SUBPIXEL_POSITIONING_DISABLED, font_disable_embedded_bitmaps);
+			fixedsys->set_keep_rounding_remainders(false);
+			TypedArray<Font> fixedsys_fallbacks = { default_font_mono };
+			fixedsys->set_fallbacks(fixedsys_fallbacks);
+			mono_fc->set_base_font(fixedsys);
+		} else {
+			mono_fc->set_base_font(default_font_mono);
+		}
 	}
 	mono_fc->set_spacing(TextServer::SPACING_TOP, -EDSCALE);
 	mono_fc->set_spacing(TextServer::SPACING_BOTTOM, -EDSCALE);

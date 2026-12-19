@@ -1,0 +1,18 @@
+#!/usr/bin/env python
+from misc.utility.scons_hints import *
+
+Import("env")
+
+import sys
+
+sys.path.insert(0, env.Dir(".").abspath)
+import windows_nt_theme_builders
+
+sources = ["#thirdparty/windows_nt_theme/theme.tres"]
+sources += sorted(str(path) for path in Glob("#thirdparty/windows_nt_theme/icons/*.png"))
+sources += sorted(str(path) for path in Glob("#thirdparty/windows_nt_theme/styles/*.png"))
+sources += ["#thirdparty/windows_nt_theme/fonts/ms_sans_serif.ttf"]
+env.CommandNoCache(
+    "#editor/themes/windows_nt/windows_nt_theme.gen.h", sources, env.Run(windows_nt_theme_builders.make_theme_header)
+)
+env.add_source_files(env.editor_sources, "*.cpp")

@@ -44,6 +44,7 @@
 #include "editor/themes/editor_theme.h"
 #include "editor/themes/theme_classic.h"
 #include "editor/themes/theme_modern.h"
+#include "editor/themes/windows_nt/windows_nt_editor_theme.h"
 #include "scene/resources/style_box_flat.h"
 #include "scene/resources/style_box_line.h"
 #include "scene/resources/style_box_texture.h"
@@ -103,6 +104,7 @@ uint32_t EditorThemeManager::ThemeConfiguration::hash_fonts() {
 
 uint32_t EditorThemeManager::ThemeConfiguration::hash_icons() {
 	uint32_t hash = hash_murmur3_one_float(EDSCALE);
+	hash = hash_murmur3_one_32(style.hash(), hash);
 
 	hash = hash_murmur3_one_32(accent_color.to_rgba32(), hash);
 	hash = hash_murmur3_one_float(icon_saturation, hash);
@@ -232,6 +234,10 @@ Ref<EditorTheme> EditorThemeManager::_create_base_theme(const Ref<EditorTheme> &
 
 	_populate_text_editor_styles(theme, config);
 	_populate_visual_shader_styles(theme, config);
+
+	if (config.style == "Windows NT") {
+		WindowsNTEditorTheme::apply(theme);
+	}
 
 	OS::get_singleton()->benchmark_end_measure(get_benchmark_key(), "Create Base Theme");
 	return theme;
@@ -425,6 +431,14 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 	}
 
 	// Generated properties.
+
+	if (config.style == "Windows NT") {
+		config.base_color = Color::hex(0xc0c0c0ff);
+		config.accent_color = Color::hex(0x000084ff);
+		config.contrast = 0.0f;
+		config.icon_saturation = 1.0f;
+		config.corner_radius = 0;
+	}
 
 	config.dark_theme = is_dark_theme();
 	config.dark_icon_and_font = is_dark_icon_and_font();
@@ -742,6 +756,9 @@ void EditorThemeManager::set_theme_outdated() {
 }
 
 bool EditorThemeManager::is_dark_theme() {
+	if (String(EDITOR_GET("interface/theme/style")) == "Windows NT") {
+		return false;
+	}
 	Color base_color = EDITOR_GET("interface/theme/base_color");
 	return base_color.get_luminance() < 0.5;
 }
