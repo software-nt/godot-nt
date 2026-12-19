@@ -1,0 +1,14 @@
+#!/usr/bin/env python
+import sys
+
+from SCons.Script import Environment, Export, SConscript
+
+# godot-cpp imports this environment before configuring its own build options.
+env = Environment(tools=["default"], PLATFORM="")
+if sys.platform.startswith("linux"):
+    # The complete generated API exceeds Linux's per-argument shell limit.
+    env["ARCOM"] = '${TEMPFILE("$AR $ARFLAGS $TARGET $SOURCES")}'
+    env["MAXLINELENGTH"] = 32768
+Export("env")
+
+SConscript("#SConstruct")

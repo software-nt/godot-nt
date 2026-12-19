@@ -23,10 +23,10 @@ if command -v jq 2>&1 >/dev/null; then
 
 	rm -f /tmp/vulkan-sdk.json
 
-	for f in $HOME/VulkanSDK/*; do
-		if [ -d "$f" ]; then
-			f=`echo "${f##*/}" | awk -F. '{ printf("%d%02d%04d%02d\n", $1,$2,$3,$4); }';`
-			if [ $f -ge $new_ver ]; then
+	for sdk_dir in "$HOME"/VulkanSDK/*; do
+		if [ -d "$sdk_dir" ]; then
+			f=`echo "${sdk_dir##*/}" | awk -F. '{ printf("%d%02d%04d%02d\n", $1,$2,$3,$4); }';`
+			if [ "$f" -ge "$new_ver" ] && { [ -d "$sdk_dir/macOS/lib/MoltenVK.xcframework" ] || [ -d "$sdk_dir/MoltenVK/MoltenVK.xcframework" ]; }; then
 				echo 'Latest or newer Vulkan SDK is already installed. Skipping installation.'
 				exit 0
 			fi
