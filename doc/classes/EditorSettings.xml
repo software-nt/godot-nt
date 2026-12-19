@@ -423,6 +423,9 @@
 		<member name="interface/editor/code_font" type="String" setter="" getter="">
 			The font to use for the script editor. Must be a resource of a [Font] type such as a [code].ttf[/code] or [code].otf[/code] font file.
 		</member>
+		<member name="interface/editor/code_font_preset" type="String" setter="" getter="">
+			The built-in monospace font preset. [code]Default[/code] uses Godot's normal code font; [code]Fixedsys Excelsior[/code] uses a classic Windows-style font. An explicitly configured [member interface/editor/code_font] takes precedence. The preset respects [member interface/editor/code_font_size] and is independent of the editor theme style.
+		</member>
 		<member name="interface/editor/code_font_size" type="int" setter="" getter="">
 			The size of the font in the script editor. This setting does not impact the font size of the Output panel (see [member run/output/font_size]).
 		</member>
@@ -524,6 +527,9 @@
 		</member>
 		<member name="interface/theme/relationship_line_opacity" type="float" setter="" getter="">
 			The opacity to use when drawing relationship lines in the editor's [Tree]-based GUIs (such as the Scene tree dock).
+		</member>
+		<member name="interface/theme/style" type="String" setter="" getter="">
+			The editor theme style to use. [code]Windows NT[/code] uses the built-in classic Windows artwork and font, with the configured editor font size and display scale.
 		</member>
 		<member name="interface/theme/use_graph_node_headers" type="bool" setter="" getter="">
 			If [code]true[/code], use colored header backgrounds for individual [GraphNode]s in the visual script and visual shader editors. This can improve usability when frequently using these editors at low zoom levels.

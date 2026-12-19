@@ -240,6 +240,15 @@ void editor_register_fonts(Ref<Theme> p_theme) {
 	dfmono->set_hinting(font_hinting);
 	dfmono->set_font_ptr(_font_Hack_Regular, _font_Hack_Regular_size);
 
+	// Reuse the source-font path so the default monospace and Unicode fallbacks remain.
+	// An explicit custom font takes precedence over the built-in preset.
+	if (CustomFontSource.is_null() && String(EDITOR_GET("interface/editor/code_font_preset")) == "Fixedsys Excelsior") {
+		CustomFontSource.instance();
+		CustomFontSource->set_antialiased(font_antialiased);
+		CustomFontSource->set_hinting(font_hinting);
+		CustomFontSource->set_font_ptr(_font_fixedsys_excelsior, _font_fixedsys_excelsior_size);
+	}
+
 	int default_font_size = int(EDITOR_GET("interface/editor/main_font_size")) * EDSCALE;
 
 	// Default font

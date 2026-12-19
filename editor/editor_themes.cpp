@@ -36,6 +36,7 @@
 #include "editor_icons.gen.h"
 #include "editor_scale.h"
 #include "editor_settings.h"
+#include "themes/windows_nt/windows_nt_editor_theme.h"
 
 #include "modules/modules_enabled.gen.h" // For svg.
 #ifdef MODULE_SVG_ENABLED
@@ -395,6 +396,12 @@ Ref<Theme> create_editor_theme(const Ref<Theme> p_theme) {
 	EditorSettings::get_singleton()->set_manually("interface/theme/base_color", base_color);
 	EditorSettings::get_singleton()->set_manually("interface/theme/contrast", contrast);
 
+	if (String(EDITOR_GET("interface/theme/style")) == "Windows NT") {
+		base_color = Color::hex(0xc0c0c0ff);
+		accent_color = Color::hex(0x000084ff);
+		contrast = 0.0f;
+	}
+
 	//Colors
 	bool dark_theme = EditorSettings::get_singleton()->is_dark_theme();
 
@@ -478,7 +485,8 @@ Ref<Theme> create_editor_theme(const Ref<Theme> p_theme) {
 	//Register icons + font
 	bool keep_old_icons = false;
 	if (p_theme != nullptr) {
-		keep_old_icons = fabs(p_theme->get_constant("scale", "Editor") - EDSCALE) < 0.00001 &&
+		keep_old_icons = p_theme->has_meta("windows_nt_style") == (String(EDITOR_GET("interface/theme/style")) == "Windows NT") &&
+				fabs(p_theme->get_constant("scale", "Editor") - EDSCALE) < 0.00001 &&
 				fabs(p_theme->get_constant("gizmo_handle_scale", "Editor") - gizmo_handle_scale) < 0.00001 &&
 				(bool)p_theme->get_constant("dark_theme", "Editor") == dark_theme;
 	}
@@ -1453,6 +1461,10 @@ Ref<Theme> create_editor_theme(const Ref<Theme> p_theme) {
 		setting->set_initial_value("text_editor/highlighting/search_result_border_color", search_result_border_color, true);
 	} else if (text_editor_color_theme == "Default") {
 		setting->load_text_editor_theme();
+	}
+
+	if (String(EDITOR_GET("interface/theme/style")) == "Windows NT") {
+		WindowsNTEditorTheme::apply(theme);
 	}
 
 	OS::get_singleton()->benchmark_end_measure("create_editor_theme");

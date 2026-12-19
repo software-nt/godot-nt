@@ -333,6 +333,8 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	hints["interface/editor/main_font_bold"] = PropertyInfo(Variant::STRING, "interface/editor/main_font_bold", PROPERTY_HINT_GLOBAL_FILE, "*.ttf,*.otf,*.woff,*.woff2", PROPERTY_USAGE_DEFAULT);
 	_initial_set("interface/editor/code_font", "");
 	hints["interface/editor/code_font"] = PropertyInfo(Variant::STRING, "interface/editor/code_font", PROPERTY_HINT_GLOBAL_FILE, "*.ttf,*.otf,*.woff,*.woff2", PROPERTY_USAGE_DEFAULT);
+	_initial_set("interface/editor/code_font_preset", "Default");
+	hints["interface/editor/code_font_preset"] = PropertyInfo(Variant::STRING, "interface/editor/code_font_preset", PROPERTY_HINT_ENUM, "Default,Fixedsys Excelsior", PROPERTY_USAGE_DEFAULT);
 	_initial_set("interface/editor/dim_editor_on_dialog_popup", true);
 	_initial_set("interface/editor/low_processor_mode_sleep_usec", 6900); // ~144 FPS
 	hints["interface/editor/low_processor_mode_sleep_usec"] = PropertyInfo(Variant::REAL, "interface/editor/low_processor_mode_sleep_usec", PROPERTY_HINT_RANGE, "1,100000,1", PROPERTY_USAGE_DEFAULT | PROPERTY_USAGE_RESTART_IF_CHANGED);
@@ -356,6 +358,8 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	hints["interface/inspector/max_array_dictionary_items_per_page"] = PropertyInfo(Variant::INT, "interface/inspector/max_array_dictionary_items_per_page", PROPERTY_HINT_RANGE, "10,100,1", PROPERTY_USAGE_DEFAULT);
 
 	// Theme
+	_initial_set("interface/theme/style", "Default");
+	hints["interface/theme/style"] = PropertyInfo(Variant::STRING, "interface/theme/style", PROPERTY_HINT_ENUM, "Default,Windows NT", PROPERTY_USAGE_DEFAULT);
 	_initial_set("interface/theme/preset", "Default");
 	hints["interface/theme/preset"] = PropertyInfo(Variant::STRING, "interface/theme/preset", PROPERTY_HINT_ENUM, "Default,Alien,Arc,Godot 2,Grey,Light,Solarized (Dark),Solarized (Light),Custom", PROPERTY_USAGE_DEFAULT);
 	_initial_set("interface/theme/icon_and_font_color", 0);
@@ -1350,6 +1354,9 @@ bool EditorSettings::is_caret_blink_active() const {
 }
 
 bool EditorSettings::is_dark_theme() {
+	if (String(get("interface/theme/style")) == "Windows NT") {
+		return false;
+	}
 	int AUTO_COLOR = 0;
 	int LIGHT_COLOR = 2;
 	Color base_color = get("interface/theme/base_color");

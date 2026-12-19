@@ -125,6 +125,8 @@ Contains the ETC/EAC decoder files and their dependencies, copied from Godot 4.x
 
 ## fonts
 
+Fixedsys Excelsior is from https://github.com/kika/fixedsys, version v3.09.10. It is public domain with CC0-1.0 fallback terms; see `LICENSE_FIXEDSYS.txt`. This font is included as its original TTF.
+
 - `NotoSans*.woff2`, `NotoNaskhArabicUI_Regular.woff2`:
   * Upstream: https://github.com/googlei18n/noto-fonts
   * Version: 1.06 (2017)
@@ -139,7 +141,7 @@ Contains the ETC/EAC decoder files and their dependencies, copied from Godot 4.x
   * Upstream: https://android.googlesource.com/platform/frameworks/base/+/master/data/fonts/
   * Version: ? (pre-2014 commit when DroidSansJapanese.ttf was obsoleted)
   * License: Apache 2.0
-- All fonts are converted from the `.ttf` sources using `https://github.com/google/woff2` tool.
+- Other fonts are converted from the `.ttf` sources using `https://github.com/google/woff2` tool.
 
 
 ## freetype
@@ -673,6 +675,15 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-missing-stdlib-include.patch` ([GH-126239](https://github.com/godotengine/godot/pull/126239))
+
+
+## windows_nt_theme
+
+- Upstream: https://github.com/johnweven/godot-windows-nt-theme
+- Version: f80b397 (2026)
+- License: MIT (theme and artwork), CC-BY-SA-3.0 (unmodified font)
+
+The theme resource, PNG artwork, and font are embedded for the optional editor style. Assets are grouped by role with normalized filenames and relative resource paths; image and font contents are unchanged. Scrollbar track margins are reduced to fit their 20-pixel texture and retain a repeatable center.
 
 
 ## zlib
