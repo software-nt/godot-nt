@@ -2727,18 +2727,17 @@ ProjectManager::ProjectManager() {
 	gui_base->add_child(ask_update_settings);
 
 	// Define a minimum window size to prevent UI elements from overlapping or being cut off.
-	OS::get_singleton()->set_min_window_size(Size2(520, 350) * EDSCALE);
+	const Size2 minimum_size = Size2(520, 350) * EDSCALE;
+	OS::get_singleton()->set_min_window_size(minimum_size);
 
-	// Resize the bootsplash window based on editor display scale.
-	const float scale_factor = MAX(1, EDSCALE);
-	if (scale_factor > 1.0 + CMP_EPSILON) {
-		const Vector2 window_size = OS::get_singleton()->get_window_size() * scale_factor;
-		const Vector2 screen_size = OS::get_singleton()->get_screen_size();
-		const Vector2 window_position = Vector2(screen_size.x - window_size.x, screen_size.y - window_size.y) * 0.5;
-		// Handle multi-monitor setups correctly by moving the window relative to the current screen.
-		OS::get_singleton()->set_window_position(OS::get_singleton()->get_screen_position() + window_position);
-		OS::get_singleton()->set_window_size(window_size);
-	}
+	// Fit the scaled bootsplash window to the screen while respecting the minimum size.
+	const Size2 screen_size = OS::get_singleton()->get_screen_size(OS::get_singleton()->get_current_screen());
+	Size2 window_size = OS::get_singleton()->get_window_size() * MAX(1, EDSCALE);
+	window_size.x = MAX(minimum_size.x, MIN(window_size.x, screen_size.x * 0.8));
+	window_size.y = MAX(minimum_size.y, MIN(window_size.y, screen_size.y * 0.8));
+	OS::get_singleton()->set_window_size(window_size);
+	// Center after resizing so native decorations and size limits are included.
+	OS::get_singleton()->center_window();
 
 	OS::get_singleton()->set_low_processor_usage_mode(true);
 
