@@ -209,14 +209,27 @@ void ProjectManager::_update_size_limits() {
 		w->set_min_size(minimum_size);
 		DisplayServer::get_singleton()->window_set_min_size(minimum_size);
 	}
-	Size2 real_size = DisplayServer::get_singleton()->window_get_size();
+	const Size2 initial_size = DisplayServer::get_singleton()->window_get_size();
 
 	Rect2i screen_rect = DisplayServer::get_singleton()->screen_get_usable_rect(DisplayServer::get_singleton()->window_get_current_screen());
 	if (screen_rect.size != Vector2i()) {
-		// Center the window on the screen.
-		Vector2i window_position;
-		window_position.x = screen_rect.position.x + (screen_rect.size.x - real_size.x) / 2;
-		window_position.y = screen_rect.position.y + (screen_rect.size.y - real_size.y) / 2;
+		// Fit the initial window to the work area while respecting the minimum size.
+		const Size2i window_size = initial_size.min(Size2(screen_rect.size) * 0.8).max(minimum_size);
+		if (w != nullptr) {
+			w->set_size(window_size);
+		}
+		DisplayServer::get_singleton()->window_set_size(window_size);
+
+		if (!DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_SELF_FITTING_WINDOWS)) {
+			// Center the actual native frame after resizing, including the title bar.
+			const Size2i frame_size = DisplayServer::get_singleton()->window_get_size_with_decorations();
+			const Vector2i frame_offset = DisplayServer::get_singleton()->window_get_position() - DisplayServer::get_singleton()->window_get_position_with_decorations();
+			const Vector2i window_position = screen_rect.position + (screen_rect.size - frame_size) / 2 + frame_offset;
+			if (w != nullptr) {
+				w->set_position(window_position);
+			}
+			DisplayServer::get_singleton()->window_set_position(window_position);
+		}
 
 		// Limit popup menus to prevent unusably long lists.
 		// We try to set it to half the screen resolution, but no smaller than the minimum window size.
